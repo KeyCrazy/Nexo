@@ -28,7 +28,7 @@ export function App() {
       <h2>{heroes.length} héroes disponibles</h2>
       <p>heroe seleccionado: {seleccionado}</p>
       <div className="catalogo">{heroes.map(heroe => 
-        <TarjetaHeroe heroe={heroe} onReclutar={cambiarSelec}/>
+        <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={cambiarSelec}/>
       )}</div>
     </>}
   </main>;
