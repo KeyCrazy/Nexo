@@ -2,8 +2,6 @@
 
 Cada tema necesita implementación y prueba. Este archivo no es una calificación.
 
----
-
 ## Módulo 3 · Gestores de paquetes
 
 **Requisito:** instalar el proyecto con un solo gestor, conservar el lockfile, documentar la instalación reproducible y arrancar el laboratorio Vite.
@@ -17,7 +15,7 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - `node --version` → v24.21.0 (mínimo pedido: 22.12). `npm -v` → 11.19.0.
 - `npm install` una vez → se genera `package-lock.json`.
 - `npm run dev` → abrí http://localhost:5173 y aparece el catálogo con 18 héroes (captura `docs/capturas/paso1-catalogo.jpg`).
-- Sin conexión con la API aparece «TypeError: Failed to fetch» con el botón Reintentar; al pulsarlo con conexión vuelven los 18 héroes (captura `docs/capturas/paso1-error.png`).
+- Sin conexión con la API aparece «TypeError: Failed to fetch» con el botón Reintentar; al pulsarlo con conexión vuelven los 18 héroes .
 
 **Decisión propia:** elegí npm porque viene con Node y el proyecto ya traía `package-lock.json`; usar pnpm o Yarn habría creado un segundo lockfile con versiones que podrían no coincidir. Para las siguientes instalaciones uso `npm ci`, que instala exactamente lo del lockfile y falla si no coincide con `package.json`. Commit `d559a96`.
 
@@ -38,7 +36,7 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - `npm run build` → `tsc --noEmit` sin errores y se generó `dist/index.html` y `dist/assets/` (un .js y un .css con hash).
 
 **Decisión propia:** el estado del héroe vive en `App` y la tarjeta solo avisa con `onReclutar`, así `TarjetaHeroe` no depende de dónde se guarda la selección. Guardé solo el nombre (`string`) porque la interfaz solo lo muestra; si más adelante necesito coste o rol, cambiaré el estado a `Heroe | null`. Diferencia de build con Next.js: Vite genera archivos estáticos en `dist/` que se renderizan en el navegador; `next build` además prerenderiza páginas en el servidor y genera `.next/`. Commit `addf556`. La consola avisaba de que cada elemento de la lista necesitaba una key; estaba dentro de <article> en TarjetaHeroe y la moví a <TarjetaHeroe key={heroe.id} /> en el map de App, porque React solo la lee en el elemento que devuelve el map. Commit 5ca7efa.
-
+---
 ## Módulo 3 · TypeScript profundizado
 
 Archivo y símbolo:
