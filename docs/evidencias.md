@@ -4,17 +4,38 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 
 ## Módulo 3 · Gestores de paquetes
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** instalar el proyecto con un solo gestor, conservar el lockfile, documentar la instalación reproducible y arrancar el laboratorio Vite.
+
+**Dónde:**
+- `docs/instalacion.md` → gestor elegido (npm), comando reproducible (`npm ci`) y sus equivalentes en pnpm y Yarn.
+- `package-lock.json` → único lockfile del repositorio (no hay `yarn.lock` ni `pnpm-lock.yaml`).
+- `package.json` → scripts `dev`, `build` y `typecheck`.
+
+**Cómo se comprueba:**
+- `node --version` → v24.21.0 (mínimo pedido: 22.12). `npm -v` → 11.19.0.
+- `npm install` una vez → se genera `package-lock.json`.
+- `npm run dev` → abrí http://localhost:5173 y aparece el catálogo con 18 héroes (captura `docs/capturas/paso1-catalogo.png`).
+- Sin conexión con la API aparece «TypeError: Failed to fetch» con el botón Reintentar; al pulsarlo con conexión vuelven los 18 héroes (captura `docs/capturas/paso1-error.png`).
+
+**Decisión propia:** elegí npm porque viene con Node y el proyecto ya traía `package-lock.json`; usar pnpm o Yarn habría creado un segundo lockfile con versiones que podrían no coincidir. Para las siguientes instalaciones uso `npm ci`, que instala exactamente lo del lockfile y falla si no coincide con `package.json`. Commit `d559a96`.
+
+---
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** crear el componente `TarjetaHeroe`, usarlo en el map del catálogo pasando `heroe` y `onReclutar`, mostrar el héroe seleccionado, comprobar HMR y generar `dist` con build.
+
+**Dónde:**
+- `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe({ heroe, onReclutar })`; el botón llama a `onReclutar(heroe)`.
+- `labs/vite/src/App.tsx` → estado `seleccionado` y función `cambiarSelec(h)`; dentro de `heroes.map(...)` se renderiza `<TarjetaHeroe heroe={heroe} onReclutar={cambiarSelec} />`.
+- `packages/dominio/tipos.ts` → tipo `Heroe`, compartido con la futura app Next.js.
+
+**Cómo se comprueba:**
+- `npm run dev` → al pulsar Reclutar en [nombre del héroe] aparece «heroe seleccionado: [nombre]» (captura `docs/capturas/paso2-seleccion.png`).
+- HMR: con un héroe seleccionado cambié el `<h1>` de «NEXO» a «Mi central» y guardé; el título cambió sin recargar y la selección se mantuvo. La terminal mostró `hmr update /src/App.tsx`.
+- `npm run build` → `tsc --noEmit` sin errores y se generó `dist/index.html` y `dist/assets/` (un .js y un .css con hash).
+
+**Decisión propia:** el estado del héroe vive en `App` y la tarjeta solo avisa con `onReclutar`, así `TarjetaHeroe` no depende de dónde se guarda la selección. Guardé solo el nombre (`string`) porque la interfaz solo lo muestra; si más adelante necesito coste o rol, cambiaré el estado a `Heroe | null`. Diferencia de build con Next.js: Vite genera archivos estáticos en `dist/` que se renderizan en el navegador; `next build` además prerenderiza páginas en el servidor y genera `.next/`. Commit `addf556`.
 
 ## Módulo 3 · TypeScript profundizado
 
