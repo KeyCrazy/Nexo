@@ -132,12 +132,32 @@ Commit `36a3afa`.
 
 Commit `b65c35e`.
 
+---
+
 ## Módulo 3 · JavaScript moderno
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `etiquetaMision(mision?)` con desestructuración y `??` para que una misión ausente muestre «Sin misión / 100» y se conserven el presupuesto 0 y el nombre vacío; pasar las pruebas de la guía e integrarla en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/etiqueta.ts` → `etiquetaMision(mision?)`: `const { nombre, presupuesto } = mision ?? {}` y devuelve `nombre ?? "Sin misión"` y `presupuesto ?? 100`.
+- `packages/dominio/esquemas.ts` → `esquemaMision` (`nombre` y `presupuesto` con `.nullable().optional()`, `objetivo`, `rolesRequeridos`) y `esquemaCatalogo` ampliado con `misiones`.
+- `packages/dominio/tipos.ts` → `Mision` y `Catalogo` generados con `z.infer`.
+- `labs/vite/src/App.tsx` → estado `EstadoCarga<Catalogo>` y `misionId`; `<select>` con «Sin misión» y las misiones de la API; `mision = etiquetaMision(misiones.find(m => m.id === misionId))`; muestra `Créditos: {creditos} / {mision.presupuesto}` y «Presupuesto superado» si se pasa.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde (sin misión → «Sin misión / 100», conserva presupuesto 0, conserva nombre vacío).
+- `npm run typecheck` y `npm run build` sin errores.
+- Sin misión elegida aparece «Sin misión» con presupuesto 100 (captura `docs/capturas/paso7-sinMision.jpg`).
+- Al elegir una misión aparecen su nombre y su presupuesto real (captura `docs/capturas/paso7-misionElegida.jpg`).
+- Si los créditos del equipo superan el presupuesto aparece «Presupuesto superado» (captura `docs/capturas/paso7-presupuestoSuperado.jpg`).
+
+**Decisión propia:**
+- Uso `??` y no `||`: `||` sustituiría también `0` y `""`, que son valores válidos. Tampoco uso valores por defecto en la desestructuración (`{ nombre = "Sin misión" }`) porque solo se aplican con `undefined`, y el tipo admite `null`.
+- Primero integré la función con `etiquetaMision(undefined)` (commit `02ef2ce`). Después vi que la API ya devolvía `misiones` y que Zod las descartaba, así que añadí `esquemaMision`, cambié el estado a `EstadoCarga<Catalogo>` y añadí un selector (commit `dd446ad`). `find` devuelve `undefined` cuando no hay misión elegida, que es justo el caso que resuelve `etiquetaMision`.
+- Sustituí el `type Mision` escrito a mano por `z.infer<typeof esquemaMision>`: el tipo anterior exigía `nombre` y `presupuesto`, aunque pueden faltar, y así tipo y validación no se desincronizan.
+- Al ampliar el esquema, el fixture inválido del paso 3 dejó de tener solo un error (le faltaba `misiones`); le añadí `"misiones": []` para que siga probando únicamente el coste en texto (commit `f628807`).
+
+Commits `02ef2ce`, `dd446ad` y `f628807`.
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
