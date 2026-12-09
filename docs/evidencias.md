@@ -63,12 +63,27 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 
 Commit `c04fe7a`.
 
+---
+
 ## Módulo 3 · Funciones flecha y anónimas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `filtrarHeroes` conservando nombre, parámetros y export; pasar las pruebas de la guía (BRUMA encuentra a Bruma, búsqueda vacía conserva los héroes, nombre inexistente devuelve `[]`) e integrarla en `App.tsx` con un cambio visible.
+
+**Dónde:**
+- `packages/dominio/filtrar.ts` → `filtrarHeroes(heroes, texto)`, función flecha que normaliza el texto con `trim()` y `toLocaleLowerCase()` y usa `heroes.filter` con un callback anónimo `heroe => ...includes(buscado)`.
+- `labs/vite/src/App.tsx` → estado `busqueda`, `<input type="search">` y `const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : []`; el catálogo pinta `filtrados.map(...)` o el mensaje «Ningún heroe coincide con "…"» si está vacío.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde.
+- `npm run typecheck` y `npm run build` sin errores.
+- En la app: con el campo vacío aparecen los 18 héroes (captura `docs/capturas/paso4-todosLosHeroes.jpg`); al escribir `BRUMA` solo aparece Bruma (captura `docs/capturas/paso4-busquedaBruma.jpg`); con un nombre inexistente aparece el mensaje de sin resultados (captura `docs/capturas/paso4-resultadoVacio.jpg`).
+
+**Decisión propia:**
+- Mi primera versión comparaba con `===` y lanzaba un error si `heroes` estaba vacío: la búsqueda vacía devolvía `[]` y no encontraba coincidencias parciales. La cambié a `includes`, que conserva todos los héroes con texto vacío y encuentra búsquedas parciales como «bru», y quité el `throw` porque un resultado vacío no es un error, es `[]`.
+- Normalizo el texto una sola vez fuera del `filter` (`buscado`) en lugar de en cada héroe.
+- En `App` calculo `filtrados` una vez antes del JSX para usar el mismo resultado en el contador, en el mensaje de vacío y en la lista; necesito la comprobación `carga.estado === "listo"` porque TypeScript no deja leer `carga.datos` en otro estado.
+
+Commit `b4198f5`.
 
 ## Módulo 3 · Recorrer arrays y objetos
 
