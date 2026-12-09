@@ -110,12 +110,27 @@ Commit `b4198f5`.
 
 Commit `36a3afa`.
 
+---
+
 ## Módulo 3 · Spread y rest
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `reclutar(equipo, heroe)` para añadir un héroe sin mutar el array, sin duplicados y con un máximo de 4 integrantes, y `sumarCreditos(...costes)` con parámetro rest; pasar las pruebas de la guía e integrarlas en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/reclutar.ts` → `reclutar(equipo, heroe)`: si el `id` ya existe (`some`) o hay 4 integrantes devuelve el mismo `equipo`; si no, devuelve un array nuevo `[...equipo, heroe]`. `sumarCreditos(...costes)`: el rest recoge los argumentos en un array y `reduce` los suma.
+- `labs/vite/src/App.tsx` → `alReclutar(h)` llama a `setEquipo(actual => reclutar(actual, h))`; la sección «Mi equipo» muestra `sumarCreditos(...equipo.map(h => h.coste))` y el aviso «Equipo completo (4/4)» cuando `equipo.length >= 4`.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde (añade sin mutar, no admite duplicados ni un quinto integrante, `sumarCreditos(20, 30, 40)` → 90).
+- `npm run typecheck` y `npm run build` sin errores.
+- En la app: con 4 héroes aparece «Equipo completo (4/4)» y un quinto no entra (captura `docs/capturas/paso6-equipoLleno.jpg`); reclutar dos veces al mismo héroe no lo duplica; los créditos coinciden con la suma de las tarjetas.
+
+**Decisión propia:**
+- En el paso 5 la regla de no repetir héroes estaba dentro de `App`. La moví a `packages/dominio/reclutar.ts` y añadí el límite de 4, para que la regla esté en un solo sitio, se pueda probar sin React y la app Next.js la reutilice. Renombré la función de `App` a `alReclutar` para que no chocara con la del dominio.
+- `reclutar` nunca usa `push`: devuelve el mismo array cuando no hay cambios o uno nuevo con spread, así React detecta el cambio y el estado anterior no se modifica.
+- En `sumarCreditos(...equipo.map(h => h.coste))` se usan los dos operadores: el spread despliega el array en argumentos y el rest los vuelve a recoger en `costes`.
+
+Commit `b65c35e`.
 
 ## Módulo 3 · JavaScript moderno
 
