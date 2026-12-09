@@ -6,12 +6,14 @@ import { esquemaCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
+  const mision= etiquetaMision(undefined);
 
   function alReclutar(h: Heroe) {
   setEquipo(actual => reclutar(actual, h));
@@ -44,6 +46,7 @@ export function App() {
         <h2>Mi equipo ({equipo.length})</h2>
         <p>{equipo.map(h => h.nombre).join(", ") || "Aún no has reclutado a nadie"}</p>
         <p>Créditos: {sumarCreditos(...equipo.map(h => h.coste))} · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
+        <p>Misión: {mision.nombre} · Créditos: {sumarCreditos(...equipo.map(h => h.coste))} / {mision.presupuesto}</p>
         {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}      
       </section>
       {filtrados.length === 0

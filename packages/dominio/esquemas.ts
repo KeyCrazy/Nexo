@@ -15,4 +15,4 @@ export const esquemaHeroe = z.object({
   }).optional(),
 });
 
-export const esquemaCatalogo = z.object({ heroes: z.array(esquemaHeroe) });
+export const esquemaCatalogo = z.object({ heroes: z.array(esquemaHeroe)});
