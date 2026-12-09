@@ -159,12 +159,30 @@ Commit `b65c35e`.
 
 Commits `02ef2ce`, `dd446ad` y `f628807`.
 
+---
+
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `cargarJSON<T>(url, signal?)` con `async/await`: devolver el JSON de una respuesta 200, rechazar una respuesta 404 comprobando `response.ok` y propagar la señal de cancelación a `fetch`; integrarla en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/cargar.ts` → `cargarJSON<T>`: `await fetch(url, { signal })`, `throw new Error("Error " + status + " al cargar " + url)` si `!response.ok`, y `return response.json()`.
+- `labs/vite/src/App.tsx` → dentro del `useEffect`, la función `async cargar()` llama a `cargarJSON<unknown>(url, controller.signal)`, valida con `esquemaCatalogo.safeParse` y usa `try/catch` en lugar de la cadena `.then().catch()`. La limpieza del efecto hace `controller.abort()`.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde (200 devuelve el JSON, 404 rechaza, la señal llega a `fetch`).
+- `npm run typecheck` y `npm run build` sin errores.
+- Con una URL inexistente aparece «Error 404 al cargar …» con el botón Reintentar (captura `docs/capturas/paso8-errorCargar.jpg`).
+- Con el fixture inválido sigue apareciendo el error de Zod del coste: la validación se mantiene tras el cambio (captura `docs/capturas/paso8-errorCosteFuncionando.jpg`).
+- En la pestaña Network, la primera petición a `catalogo` aparece como cancelada: StrictMode monta el efecto dos veces y `abort()` detiene la primera (captura `docs/capturas/paso8-signalFunciona.jpg`).
+
+**Decisión propia:**
+- Llamo a `cargarJSON<unknown>` y no a `cargarJSON<Catalogo>`: el genérico no valida nada, solo le dice a TypeScript que confíe. Con `unknown` el compilador me obliga a pasar por `safeParse` antes de usar los datos, así no puedo saltarme Zod sin querer.
+- El callback de `useEffect` no puede ser `async` porque debe devolver la función de limpieza, no una promesa; por eso declaro `cargar()` dentro y la llamo.
+- En el `catch` ignoro el error si `controller.signal.aborted`: al cancelar, `fetch` lanza un `AbortError` que no es un fallo real y no debe mostrarse al usuario.
+- El mensaje de error incluye el status y la URL, para distinguir un 404 de un fallo de red o de validación.
+
+Commit `bf6cc11`.
 
 ## Módulo 4 · Hooks desde cero
 
