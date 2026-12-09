@@ -7,6 +7,7 @@ import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Catalogo>>({ estado: "cargando" });
@@ -20,22 +21,29 @@ export function App() {
 }
 
   useEffect(() => {
-    const controller = new AbortController();
-    setCarga({ estado: "cargando"});
-    fetch((import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo", { signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then(datos => {
-        const resultado = esquemaCatalogo.safeParse(datos);
-        if (!resultado.success){
-          const problema = resultado.error.issues[0];
-          throw new Error("Catalogo invalido: "+problema.path.join(".")+"-->"+problema.message);
-        }
-        //if (!Array.isArray(datos.heroes)) throw new Error("Catálogo inválido"); 
-        setCarga({estado: "listo", datos: resultado.data});
-      })//                                                            mensaje era un objeto de tipo Error, no un mensaje
-      .catch(e => { if (!controller.signal.aborted) setCarga({estado: "error", mensaje: e instanceof Error ? e.message : String(e)}); })
-    return () => controller.abort();
-  }, [intento]);
+  const controller = new AbortController();
+
+  async function cargar() {
+    setCarga({ estado: "cargando" });
+    try {
+      const datos = await cargarJSON<unknown>(
+        (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
+        controller.signal
+      );
+      const resultado = esquemaCatalogo.safeParse(datos);
+      if (!resultado.success) {
+        const problema = resultado.error.issues[0];
+        throw new Error("Catalogo invalido: " + problema.path.join(".") + " → " + problema.message);
+      }
+      setCarga({ estado: "listo", datos: resultado.data });
+    } catch (e) {
+      if (!controller.signal.aborted) setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  cargar();
+  return () => controller.abort();
+}, [intento]);
   const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos.heroes, busqueda) : [];
   const misiones = carga.estado === "listo" ? carga.datos.misiones : [];
   const mision = etiquetaMision(misiones.find(m => m.id === misionId));
