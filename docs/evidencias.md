@@ -37,12 +37,31 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 
 **Decisión propia:** el estado del héroe vive en `App` y la tarjeta solo avisa con `onReclutar`, así `TarjetaHeroe` no depende de dónde se guarda la selección. Guardé solo el nombre (`string`) porque la interfaz solo lo muestra; si más adelante necesito coste o rol, cambiaré el estado a `Heroe | null`. Diferencia de build con Next.js: Vite genera archivos estáticos en `dist/` que se renderizan en el navegador; `next build` además prerenderiza páginas en el servidor y genera `.next/`. Commit `addf556`. La consola avisaba de que cada elemento de la lista necesitaba una key; estaba dentro de <article> en TarjetaHeroe y la moví a <TarjetaHeroe key={heroe.id} /> en el map de App, porque React solo la lee en el elemento que devuelve el map. Commit 5ca7efa.
 ---
+
 ## Módulo 3 · TypeScript profundizado
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** sustituir los estados separados de carga por `EstadoCarga<Heroe[]>`, validar con Zod el catálogo recibido antes de guardarlo (id, nombre, rol, coste y estadísticas) y comprobar con un fixture que un coste en texto se rechaza y la interfaz muestra el error.
+
+**Dónde:**
+- `packages/dominio/estado.ts` → tipo `EstadoCarga<T>` con tres casos: `cargando`, `error` (con `mensaje`) y `listo` (con `datos`).
+- `packages/dominio/esquemas.ts` → `esquemaHeroe` (id, nombre, rol, coste, fuerza, inteligencia, velocidad y `arte` opcional) y `esquemaCatalogo` (`{ heroes: Heroe[] }`).
+- `packages/dominio/tipos.ts` → `Heroe = z.infer<typeof esquemaHeroe>`.
+- `labs/vite/src/App.tsx` → un solo estado `carga`; en el `useEffect`, `esquemaCatalogo.safeParse(datos)` antes de `setCarga({ estado: "listo", datos: resultado.data.heroes })`; el JSX decide qué mostrar según `carga.estado`.
+- `labs/vite/public/fixtures/catalogo` → fixture con `"coste": "dieciocho"`.
+
+**Cómo se comprueba:**
+- `npm run typecheck` y `npm run build` sin errores.
+- TypeScript obliga a comprobar el estado: al leer `carga.datos` fuera del caso `"listo"`, `tsc` da el error (captura `docs/capturas/paso3-errorEstadoCarga.jpg`).
+- Con `VITE_API_URL=/fixtures` en `.env.local` la app carga el fixture y muestra «Catalogo invalido: heroes.0.coste-->Invalid input: expected number, received string» con el botón Reintentar (captura `docs/capturas/paso3-errorCosteString.jpg`).
+- Sin `.env.local` la API real pasa la validación y aparecen los 18 héroes.
+
+**Decisión propia:**
+- Saqué el tipo `Heroe` del esquema con `z.infer` en vez de mantener un tipo escrito a mano, para que el tipo y la validación no puedan desincronizarse: si añado un campo al esquema, el tipo cambia solo.
+- Al principio pasaba el error del `catch` directamente como `mensaje`; como `e` es `any`, TypeScript no lo detectó, pero React falló con «Objects are not valid as a React child». Ahora guardo `e instanceof Error ? e.message : String(e)`.
+- Guardo `resultado.data.heroes` y no el JSON original, así solo entran en el estado datos ya validados.
+- Para probar el fixture uso la variable `VITE_API_URL` en vez de cambiar el código, de modo que la app entregada siempre usa la API real.
+
+Commit `c04fe7a`.
 
 ## Módulo 3 · Funciones flecha y anónimas
 
