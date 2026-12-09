@@ -4,14 +4,16 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { type EstadoCarga } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
-  const [seleccionado, setSelecionado] = useState("");
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
-  function cambiarSelec(h: Heroe){
-    setSelecionado(h.nombre);
+
+  function reclutar(h: Heroe) {
+  setEquipo(actual => actual.some(x => x.id === h.id) ? actual : [...actual, h]);
   }
   useEffect(() => {
     const controller = new AbortController();
@@ -31,16 +33,20 @@ export function App() {
     return () => controller.abort();
   }, [intento]);
   const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : [];
+  const resumen = resumirEquipo(equipo);
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>Mi central</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
     {carga.estado === "cargando" ? <p role="status">Buscando héroes…</p> : carga.estado === "error" ? <div role="alert"><p>{carga.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
       <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)}/>
-      <h2>{filtrados.length} héroes disponibles</h2>
-      <p>heroe seleccionado: {seleccionado}</p>
+      <section>
+        <h2>Mi equipo ({equipo.length})</h2>
+        <p>{equipo.map(h => h.nombre).join(", ") || "Aún no has reclutado a nadie"}</p>
+        <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
+      </section>
       {filtrados.length === 0
       ? <p role="status">Ningún heroe coincide con "{busqueda}"</p>
       : <div className="catalogo">{filtrados.map(heroe => 
-        <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={cambiarSelec}/>
+        <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar}/>
       )}</div>}
     </>}
   </main>;

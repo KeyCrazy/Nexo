@@ -85,12 +85,30 @@ Commit `c04fe7a`.
 
 Commit `b4198f5`.
 
+---
+
 ## Módulo 3 · Recorrer arrays y objetos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `resumirEquipo` para devolver un objeto con coste total, potencia y roles sin duplicados; pasar las pruebas de la guía (equipo vacío → coste 0 y potencia 0, tres héroes → coste 90 y potencia 211, roles sin duplicados) e integrarlo en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/resumir.ts` → `resumirEquipo(equipo)`: `reduce` para el coste, `reduce` + `Math.round` al final para la potencia (media de fuerza, inteligencia y velocidad de cada héroe) y `[...new Set(equipo.map(h => h.rol))]` para los roles.
+- `labs/vite/src/App.tsx` → estado `equipo: Heroe[]`; `reclutar(h)` añade con `[...actual, h]` y usa `some` para no repetir; `resumen = resumirEquipo(equipo)` se muestra en la sección «Mi equipo».
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde.
+- `npm run typecheck` y `npm run build` sin errores.
+- Sin reclutar: «Aún no has reclutado a nadie», coste 0 y potencia 0 (captura `docs/capturas/paso5-sinReclutar.jpg`).
+- Con tres héroes reclutados el coste coincide con la suma de sus tarjetas (captura `docs/capturas/paso5-3HeroesReclutados.jpg`).
+- Con dos héroes del mismo rol, el rol aparece una sola vez (captura `docs/capturas/paso5-rolesSinRepetir.jpg`).
+- Reclutar dos veces al mismo héroe no lo duplica en el equipo.
+
+**Decisión propia:**
+- Mi primera versión dividía la suma de estadísticas entre el número de héroes en vez de entre 3, redondeaba dentro del `reduce` y devolvía el `Set` directamente. Con tres héroes la división coincidía por casualidad, pero con uno solo la potencia salía triplicada. Ahora divido entre 3, redondeo una vez al final para no acumular error, y convierto el `Set` en array para que el tipo sea siempre `string[]` y la interfaz pueda usar `join`.
+- En el paso 2 guardaba solo el nombre del héroe seleccionado; para resumir un equipo necesito coste, rol y estadísticas, así que cambié el estado a `Heroe[]`, como había previsto en esa evidencia.
+- `reclutar` usa la forma funcional `setEquipo(actual => ...)` y no muta el array, para que React detecte el cambio, y comprueba por `id` con `some` para no reclutar dos veces al mismo héroe.
+
+Commit `36a3afa`.
 
 ## Módulo 3 · Spread y rest
 
