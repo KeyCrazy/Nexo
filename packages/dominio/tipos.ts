@@ -1,12 +1,6 @@
-import z from "zod";
-import { esquemaHeroe } from "./esquemas";
+import { z } from "zod";
+import { esquemaCatalogo, esquemaHeroe, esquemaMision } from "./esquemas";
 
-export type Heroe = z.infer<typeof esquemaHeroe> //seria mejor que heroe surgiera del esquema zod
-
-export type Mision = {
-  id: number;
-  nombre: string;
-  presupuesto: number;
-  objetivo: number;
-  rolesRequeridos: string[];
-};
+export type Heroe = z.infer<typeof esquemaHeroe>;
+export type Mision = z.infer<typeof esquemaMision>;
+export type Catalogo = z.infer<typeof esquemaCatalogo>;

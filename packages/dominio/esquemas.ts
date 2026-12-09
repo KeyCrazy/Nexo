@@ -14,5 +14,15 @@ export const esquemaHeroe = z.object({
     columnas: z.number(), filas: z.number(),
   }).optional(),
 });
+export const esquemaMision = z.object({
+  id: z.number(),
+  nombre: z.string().nullable().optional(),
+  presupuesto: z.number().nullable().optional(),
+  objetivo: z.number(),
+  rolesRequeridos: z.array(z.string()),
+});
 
-export const esquemaCatalogo = z.object({ heroes: z.array(esquemaHeroe) });
+export const esquemaCatalogo = z.object({
+  heroes: z.array(esquemaHeroe),
+  misiones: z.array(esquemaMision),
+});

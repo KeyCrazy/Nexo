@@ -1,4 +1,4 @@
 { "heroes": [
   { "id": 1, "nombre": "Voltaria", "rol": "Vanguardia", "coste": "dieciocho",
     "fuerza": 45, "inteligencia": 50, "velocidad": 40 }
-] }
+], "misiones": [] }
