@@ -5,6 +5,7 @@ import { type EstadoCarga } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
@@ -12,9 +13,10 @@ export function App() {
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
 
-  function reclutar(h: Heroe) {
-  setEquipo(actual => actual.some(x => x.id === h.id) ? actual : [...actual, h]);
-  }
+  function alReclutar(h: Heroe) {
+  setEquipo(actual => reclutar(actual, h));
+}
+
   useEffect(() => {
     const controller = new AbortController();
     setCarga({ estado: "cargando"});
@@ -41,12 +43,13 @@ export function App() {
       <section>
         <h2>Mi equipo ({equipo.length})</h2>
         <p>{equipo.map(h => h.nombre).join(", ") || "Aún no has reclutado a nadie"}</p>
-        <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
+        <p>Créditos: {sumarCreditos(...equipo.map(h => h.coste))} · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
+        {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}      
       </section>
       {filtrados.length === 0
       ? <p role="status">Ningún heroe coincide con "{busqueda}"</p>
       : <div className="catalogo">{filtrados.map(heroe => 
-        <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar}/>
+        <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={alReclutar}/>
       )}</div>}
     </>}
   </main>;
