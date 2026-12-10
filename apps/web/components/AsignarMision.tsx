@@ -39,7 +39,7 @@ export function AsignarMision({ token, equipoId, misionId, alExpirar }: Props) {
     <div className="asignar-mision">
       <button
         type="button"
-        className="boton-primario"
+        className="primario"
         onClick={asignar}
         disabled={estado.estado === "asignando" || estado.estado === "listo"}
       >

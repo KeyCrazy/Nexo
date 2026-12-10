@@ -102,7 +102,7 @@ export function FormularioEquipo({ heroes, textoBoton, valoresIniciales, alEnvia
         {errorLista && <p role="alert">{errorLista}</p>}
       </fieldset>
 
-      <button type="submit" className="boton-primario" disabled={isSubmitting}>
+      <button type="submit" className="primario" disabled={isSubmitting}>
         {isSubmitting ? "Enviando…" : textoBoton}
       </button>
       {errors.root?.servidor && (

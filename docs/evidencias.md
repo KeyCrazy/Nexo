@@ -1131,3 +1131,37 @@ Commit: el de este paso.
 **Pendiente:** aplicar el mismo criterio de módulos CSS al resto de componentes (cabecera, panel del equipo, formularios), que hoy usan las clases globales de `esqueleto.css` y `globals.css` con tokens.
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Interfaz final como la referencia
+
+**Requisito:** que la app se vea como la referencia https://frontend-ucaldas-yanethm.fly.dev/ejemplos/nexo/ y no quede ningún marcador `<Pendiente>` de los pasos anteriores, con las imágenes de la portada y de las misiones.
+
+**Dónde:**
+
+- `apps/web/public/imagenes/nexo/` → `guardianes.png` (portada), `ciudad-misiones.png` (misiones, briefing y cuartel), y las hojas de sprites `agentes.png` y `cuerpos-completos.png` que usa la referencia.
+- `apps/web/app/nexo.css` → la hoja de la referencia cargada después de `globals.css`. Los 18 colores de la paleta pasan a `var(--nexo-...)` y las fuentes a `var(--fuente-...)` de `next/font`; se quita el `@import` de Google Fonts. Al final, una sección solo con tokens para lo que no existe en la referencia (sesión, caché, formularios, inteligencia de campo).
+- Portada (`app/page.tsx`, `components/ImagenPortada.tsx`) → `next/image` con `preload` (sustituye a `priority` en Next 16) y `sizes`, paralaje que respeta «reducir movimiento», cinta y misiones en `Suspense` con el esqueleto «Preparando la central» (`components/CargaCentral.tsx`).
+- Paso 12: `components/BriefingDialogo.tsx` → briefing en `<dialog>` con `showModal()`; el Tab da la vuelta dentro, Escape (evento `cancel`) cierra y el foco vuelve al botón que lo abrió. Se abre desde las misiones (`components/TableroMisiones.tsx`) y desde la sala de mando, donde incluye el detalle por GraphQL (`BriefingMision`).
+- Sala de mando (`app/formacion/[id]/page.tsx`, `components/SalaDeMando.tsx`, `components/CuartelEquipo.tsx`) → cabecera de formación, cuartel con las 4 plazas de cuerpo completo, arsenal paginado y planificador; una misión inexistente da 404.
+- Paso 5: `components/PanelEquipo.tsx` → plazas, presupuesto, potencia y roles con `resumirEquipo`, comparados con la misión; conserva guardar, asignar e importar.
+- Paso 5: `app/heroes/[id]/page.tsx` → expediente con figura, poder y barras recorriendo `Object.entries` de las estadísticas; `components/BotonReclutar.tsx`.
+- `components/TarjetaHeroe.tsx` y su módulo → tarjeta de la referencia (figura, rol, poder, coste, barras y «+ Reclutar agente» / «✓ En equipo · retirar»), solo con tokens.
+- `context/equipo.tsx` → guarda también la misión en planificación (enlace «Sala de mando» y marca «En planificación»).
+- Se borraron `components/Pendiente.tsx` y `app/esqueleto.css`, y se quitó el último aviso de `/equipos`.
+- `tests/interfaz.test.ts` → 4 pruebas: sin `<Pendiente>`, imágenes PNG presentes, orden de `nexo.css` sin fuentes externas, y `next/image` con `preload` más el `<dialog>` modal.
+
+**Cómo se comprueba:**
+
+- Capturas con Playwright a 1440 px de la referencia y de la app (campaña, sala de mando con 2 héroes, briefing, expediente y catálogo), comparadas una al lado de la otra. El briefing es idéntico.
+- `npm test` → 193 de 193; `lint`, `typecheck`, `format:check` y `next build` sin errores.
+
+**Decisión propia:**
+
+- El arsenal de la sala de mando sigue paginado con la API (6 por página, pasos 16 y 25) en lugar de los 18 con filtros de la referencia. Los filtros completos están en `/catalogo`.
+- La simulación táctica de la referencia no se incluye. La acción principal del planificador es guardar el equipo en la API y asignarlo por GraphQL.
+
+**Pendiente:** nada en este paso.
+
+Commit: el de este paso.
