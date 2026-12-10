@@ -8,6 +8,7 @@ import { z } from "zod";
 import { crearEquipo } from "../lib/equipos";
 import { equipoSchema } from "../lib/formulario";
 import { describirError, type Equipo } from "../lib/http";
+import { AsignarMision } from "./AsignarMision";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -102,12 +103,18 @@ export function PanelEquipo({ misionId }: Props) {
           {guardado.equipo.coste} · potencia {guardado.equipo.potencia}
         </p>
       )}
+      {guardado.estado === "creado" && sesion && (
+        <AsignarMision
+          key={guardado.equipo.id}
+          token={sesion.token}
+          equipoId={guardado.equipo.id}
+          misionId={misionId}
+          alExpirar={limpiarSesion}
+        />
+      )}
 
       <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión.
-      </Pendiente>
-      <Pendiente pasos={[22]} titulo="Asignar">
-        Asigna el equipo guardado a la misión con asignarEquipo por GraphQL (paso 22).
       </Pendiente>
     </aside>
   );

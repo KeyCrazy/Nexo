@@ -111,9 +111,23 @@ export class ErrorFormato extends Error {
   }
 }
 
+// Error que llega en `errors` de GraphQL aunque la respuesta HTTP sea 200. Si la API
+// indica un status en extensions (401, 404…), se conserva.
+export class ErrorGraphql extends Error {
+  constructor(
+    mensaje: string,
+    readonly status?: number,
+  ) {
+    super(mensaje);
+    this.name = "ErrorGraphql";
+  }
+}
+
 // Texto para la interfaz según el tipo de fallo.
 export function describirError(error: unknown): string {
   if (error instanceof ErrorHttp) return error.status + " · " + error.message;
+  if (error instanceof ErrorGraphql)
+    return (error.status ? error.status + " · " : "") + "GraphQL: " + error.message;
   if (error instanceof ErrorFormato)
     return "La API respondió con un formato inesperado (" + error.message + ")";
   if (error instanceof ErrorRed) return error.message + ". Revisa tu conexión y reintenta";
