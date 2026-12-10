@@ -224,3 +224,40 @@ describe("apps/web/app/globals.css", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i);
   });
 });
+
+describe("apps/web/components/TarjetaHeroe.module.css", () => {
+  const ruta = "apps/web/components/TarjetaHeroe.module.css";
+  const css = readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
+  const reglas = leerCss(ruta);
+  const regla = (s: string) => reglas.find((r) => r.selector === s)?.declaraciones ?? {};
+
+  it("tarjeta, hover y selección con tokens", () => {
+    expect(regla(".tarjeta")).toMatchObject({
+      background: "var(--color-superficie)",
+      border: "1px solid var(--color-borde)",
+      "border-radius": "var(--radio-lg)",
+      overflow: "hidden",
+    });
+    expect(regla(".tarjeta").transition).toContain("var(--duracion-media) var(--curva-nexo)");
+    expect(regla(".seleccionada")).toEqual({
+      "border-color": "var(--color-acento)",
+      background: "var(--color-superficie-activa)",
+    });
+  });
+
+  it("sin colores, tamaños de letra ni espacios escritos a mano", () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i);
+    for (const { declaraciones } of reglas) {
+      for (const [propiedad, valor] of Object.entries(declaraciones)) {
+        if (propiedad === "font-size") expect(valor).toMatch(/^var\(--texto-/);
+        if (/^(padding|margin|gap)/.test(propiedad)) expect(valor).not.toMatch(/\d(px|rem|em)\b/);
+      }
+    }
+  });
+
+  it("con movimiento reducido la tarjeta no se desplaza", () => {
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.tarjeta:hover\s*\{\s*transform: none;/,
+    );
+  });
+});
