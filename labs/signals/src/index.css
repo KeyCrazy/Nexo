@@ -1,0 +1,35 @@
+:root {
+  --text: #2b2833;
+  --bg: #fff;
+  --border: #e5e4e7;
+  font:
+    17px/1.5 system-ui,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f0eef4;
+    --bg: #16141b;
+    --border: #36323f;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+}
+
+code {
+  font-family: ui-monospace, Consolas, monospace;
+}
