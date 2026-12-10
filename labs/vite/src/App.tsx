@@ -1,49 +1,25 @@
-import { useEffect, useState } from "react";
-import type { Catalogo, Heroe } from "../../../packages/dominio/tipos";
+import { useState, useReducer } from "react";
+import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
-import { type EstadoCarga } from "../../../packages/dominio/estado";
-import { esquemaCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
-import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { cargarJSON } from "../../../packages/dominio/cargar";
+import { useCatalogo } from "./useCatalogo";
+import { equipoReducer } from "../../../packages/dominio/equipo";
 
-export function App() {
-  const [carga, setCarga] = useState<EstadoCarga<Catalogo>>({ estado: "cargando" });
+const URL_CATALOGO = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+
+function Central() {
+  const { carga, recargar } = useCatalogo(URL_CATALOGO);
   const [misionId, setMisionId] = useState<number | null>(null);
-  const [intento, setIntento] = useState(0);
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [equipo, dispatch] = useReducer(equipoReducer, []);
   const [busqueda, setBusqueda] = useState("");
-
   function alReclutar(h: Heroe) {
-  setEquipo(actual => reclutar(actual, h));
+  dispatch({ tipo: "añadir", heroe: h });
 }
 
-  useEffect(() => {
-  const controller = new AbortController();
 
-  async function cargar() {
-    setCarga({ estado: "cargando" });
-    try {
-      const datos = await cargarJSON<unknown>(
-        (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-        controller.signal
-      );
-      const resultado = esquemaCatalogo.safeParse(datos);
-      if (!resultado.success) {
-        const problema = resultado.error.issues[0];
-        throw new Error("Catalogo invalido: " + problema.path.join(".") + " → " + problema.message);
-      }
-      setCarga({ estado: "listo", datos: resultado.data });
-    } catch (e) {
-      if (!controller.signal.aborted) setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
-    }
-  }
-
-  cargar();
-  return () => controller.abort();
-}, [intento]);
   const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos.heroes, busqueda) : [];
   const misiones = carga.estado === "listo" ? carga.datos.misiones : [];
   const mision = etiquetaMision(misiones.find(m => m.id === misionId));
@@ -51,7 +27,7 @@ export function App() {
   const resumen = resumirEquipo(equipo);
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>Mi central</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-    {carga.estado === "cargando" ? <p role="status">Buscando héroes…</p> : carga.estado === "error" ? <div role="alert"><p>{carga.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
+    {carga.estado === "cargando" ? <p role="status">Buscando héroes…</p> : carga.estado === "error" ? <div role="alert"><p>{carga.mensaje}</p><button onClick={recargar}>Reintentar</button></div> : <>
       <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)}/>
       <section>
         <h2>Mi equipo ({equipo.length})</h2>
@@ -65,7 +41,9 @@ export function App() {
         </label>
         <p>Misión: {mision.nombre} · Créditos: {creditos} / {mision.presupuesto} · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
         {creditos > mision.presupuesto && <p role="alert">Presupuesto superado</p>}
-        {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}      
+        {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}    
+         <button onClick={() => dispatch({ tipo: "vaciar" })} disabled={equipo.length === 0}>Vaciar equipo</button>
+         <hr />
       </section>
       {filtrados.length === 0
       ? <p role="status">Ningún heroe coincide con "{busqueda}"</p>
@@ -74,4 +52,12 @@ export function App() {
       )}</div>}
     </>}
   </main>;
+}
+
+export function App() {
+  const [visible, setVisible] = useState(true);
+  return <>
+    {import.meta.env.DEV && <button onClick={() => setVisible(v => !v)}>{visible ? "Desmontar catálogo" : "Montar catálogo"}</button>}
+    {visible && <Central />}
+  </>;
 }
