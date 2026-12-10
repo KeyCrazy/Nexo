@@ -917,3 +917,29 @@ Commits `89d1d44`, `addc55e` (segundo despliegue para el rollback) y los merges 
 **Pendiente:** no realicé la ejecución del README desde cero por otra persona, el feedback externo ni el ensayo cronometrado de la defensa, por falta de tiempo. El guion de la defensa está escrito en `docs/profesionalizacion.md`, y la mejora registrada sale de la CI (paso 27).
 
 Commit: el de este paso (`feat: revisarEntrega…`).
+
+---
+
+## Diseño · Tokens primitivos
+
+**Requisito:** completar `packages/estilos/primitivos.css` con los 18 colores y las 2 familias tipográficas de la referencia NEXO, solo dentro de `:root`; son valores en bruto que ningún componente usa directamente.
+
+**Dónde:**
+
+- `packages/estilos/primitivos.css` → `:root` con 20 variables: `--nexo-tinta-*`, `--nexo-pino-*`, `--nexo-salvia-400`, `--nexo-niebla-*`, `--nexo-lima-*`, `--nexo-musgo-950`, `--nexo-oro-*`, `--nexo-coral-*`, `--nexo-fuente-texto` y `--nexo-fuente-titulo`.
+- `tests/estilos.test.ts` → 3 pruebas: el archivo solo tiene `:root` con 20 variables, cada color coincide con la referencia y las tipografías llevan `system-ui, sans-serif` de respaldo.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (18 colores con el valor de la referencia; tipografías con respaldo; solo la regla `:root`).
+- `npx vitest run tests/estilos.test.ts` → 3 de 3; los 20 valores comparados también con la paleta de la guía.
+- En la referencia https://frontend-ucaldas-yanethm.fly.dev/ejemplos/nexo/ el botón principal (`.primario`) usa `background: #c9ee85`, el mismo valor que `--nexo-lima-300`. Sin capturas en este paso.
+
+**Decisión propia:**
+
+- Los nombres describen el color (tinta, pino, lima), no el uso: así un cambio de uso (por ejemplo, el acento dorado de formación) se resuelve en los tokens semánticos sin tocar la paleta.
+- Las familias llevan comillas porque tienen espacios, y `system-ui` como respaldo para que el texto se vea bien mientras carga la fuente web.
+
+**Pendiente:** tokens semánticos (paso 31), escalas (32), estilos base (33) y conectar los tokens a `apps/web` (35).
+
+Commit `f79901a`.
