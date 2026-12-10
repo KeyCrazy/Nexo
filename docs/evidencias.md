@@ -517,10 +517,40 @@ Commit `ff01cbe`.
 
 ## Módulo 5 · Autenticación y autorización
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `registrarUsuario` (POST `/auth/registro`), `iniciarSesion` (POST `/auth/login`), `obtenerUsuarioActual` (GET `/auth/me` con Bearer) y `cerrarSesion` (POST `/auth/logout`, 204 sin leer JSON); conectarlos a los formularios, al Context y al botón Salir, con el token solo en memoria; un 401 limpia la sesión y un fallo de red al salir permite reintentar. Comprobar también un 403 por rol y un 404 con un equipo de otra cuenta.
+
+**Dónde:**
+
+- `apps/web/lib/autenticacion.ts` → tipos `Credenciales`, `Usuario` y `Sesion`, validadores `esUsuario` y `esSesion`, y los cuatro métodos sobre la petición común `pedir` (error HTTP con `status`, red sin `status`, «Respuesta inválida»). Solo se envían usuario y clave: el ID y el rol los asigna el servidor.
+- `apps/web/context/sesion.tsx` → `SesionProveedor` guarda la sesión en `useState` (nada de localStorage ni cookies). Al guardar una sesión la confirma con `obtenerUsuarioActual` y usa el rol devuelto; un 401 llama a `limpiarSesion`. Una ref con el token vigente descarta las respuestas que llegan después de cerrar sesión.
+- `apps/web/components/FormularioAcceso.tsx` (en `/ingresar`) → modos «Ya tengo cuenta» y «Crear cuenta nueva»; «Ingresando…» con el botón desactivado mientras espera; errores 400, 401 y 409 con su status y error de red con aviso de reintento; con `?siguiente=` vuelve a la ruta interna que pidió el login.
+- `apps/web/components/Cabecera.tsx` → muestra alias y rol; «Salir» llama a `cerrarSesion`: con 204 o 401 limpia la sesión y lleva a `/ingresar`; con fallo de red conserva la sesión, muestra el error y ofrece «Reintentar salida».
+- `apps/web/components/GestionEquipos.tsx` → usa `sesion.token`; sin sesión enlaza a Ingresar; un 401 limpia la sesión; el panel privado se monta con `key={token}` para no mostrar datos de la cuenta anterior; «Buscar equipo por ID» para probar el 404.
+- `apps/web/lib/misiones.ts` + `apps/web/components/FormularioMision.tsx` (en `/coordinacion`) → `crearMision` (POST `/misiones`); un operador recibe 403 y se muestra «Acceso denegado».
+- `tests/autenticacion.test.ts` → 10 pruebas: credenciales como JSON en registro y login, 409, 401, red, respuesta inválida, Bearer en `me`, 401 de `me`, logout 204 sin leer JSON y fallo de red en logout.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (registro y login envían las credenciales recibidas; `me` y `logout` envían Bearer; 204 sin JSON y rechazo HTTP y de red).
+- `npm test` → 55 de 55 en verde; `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- Inicio de sesión: la cabecera muestra el alias y el rol operador confirmado por `/auth/me` (captura `docs/capturas/paso19-login.jpg`).
+- Clave incorrecta → 401 sin establecer sesión (captura `docs/capturas/paso19-error401.jpg`); alias repetido al registrarse → 409 (captura `docs/capturas/paso19-error409.jpg`).
+- Operador que publica una misión en `/coordinacion` → 403 «Acceso denegado» (captura `docs/capturas/paso19-error403.jpg`).
+- Equipo de otra cuenta propia buscado por ID → 404 (captura `docs/capturas/paso19-error404.jpg`).
+- «Salir» vuelve a `/ingresar` y `/equipos` vuelve a pedir sesión (captura `docs/capturas/paso19-salir.jpg`).
+
+**Decisión propia:**
+
+- El rol que decide qué se muestra es el que devuelve `/auth/me`, no uno guardado en el frontend; aun así, la autorización real la hace la API (por eso el 403 se prueba entrando por la URL).
+- El token vive solo en memoria: al recargar hay que volver a entrar, a cambio de no dejarlo expuesto en localStorage. Para no perderlo al ir a una ruta protegida, el login acepta `?siguiente=` y navega sin recargar.
+- Ante un fallo de red al salir no doy la sesión por cerrada: el servidor no llegó a revocar el token, así que se mantiene y se ofrece reintentar.
+- `?siguiente=` solo admite rutas internas (empieza por `/` y no por `//`) para que el login no pueda redirigir a otro sitio.
+
+**Pendiente:** validación por campo de los formularios de acceso y de misión (paso 20).
+
+Commit `2e1a8f7`.
+
+---
 
 ## Módulo 5 · Formularios complejos
 
