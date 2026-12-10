@@ -1,0 +1,76 @@
+name: Calidad
+
+on: [push, pull_request]
+
+# Solo lectura del repositorio: la CI no necesita escribir nada.
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la ejecución anterior que siga en curso.
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Raíz del taller: dominio, labs/vite y tests. Cada comando es un step separado;
+  # si uno falla, el job se detiene y los siguientes no se ejecutan.
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            labs/signals/package-lock.json
+      - run: npm ci
+      # tests/presupuesto.test.ts importa labs/signals, que usa @preact/signals-core.
+      - name: Dependencias de labs/signals
+        run: npm ci --prefix labs/signals
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --run
+      - run: npm run build
+
+  # Aplicación Next.js (proyecto propio con su package-lock).
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+      # apps/web importa packages/dominio, que usa zod: desde esa carpeta Node solo lo
+      # encuentra en el node_modules de la raíz, así que se instalan sus dependencias.
+      - name: Dependencias de la raíz (packages/dominio)
+        run: npm ci --omit=dev
+        working-directory: .
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  # Laboratorio de signals (Vite + TypeScript + oxlint).
+  signals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/signals
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: labs/signals/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
