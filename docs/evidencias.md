@@ -1030,3 +1030,44 @@ Commit: el de este paso.
 **Pendiente:** contraste (34), conectar los tokens a `apps/web` (35) y `TarjetaHeroe` con CSS Modules (36).
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Contraste de tokens
+
+**Requisito:** implementar `luminancia`, `contraste` y `cumpleAA` con la definición de WCAG 2.2, sin librerías, aceptando solo `#rrggbb`; crear `tests/contraste.test.ts` que compruebe los pares de la paleta y anotar por qué los campos usan `--color-borde-fuerte`.
+
+**Dónde:**
+
+- `packages/estilos/contraste.ts` → `luminancia(hex)`: valida `#rrggbb` (mayúsculas o minúsculas) o lanza `Error`; linealiza cada canal (`c / 12.92` si `c <= 0.04045`, si no `((c + 0.055) / 1.055) ** 2.4`) y suma `0.2126 R + 0.7152 G + 0.0722 B`. `contraste(a, b)`: `(L mayor + 0.05) / (L menor + 0.05)` redondeado a dos decimales, en cualquier orden. `cumpleAA(texto, fondo, grande)`: 4.5 para texto normal, 3 para texto grande.
+- `tests/contraste.test.ts` → 18 pruebas: casos de la definición (21, 4.48, 13.82, 12.43), texto normal y grande, 5 hexadecimales inválidos y la paleta NEXO leída de `primitivos.css`, así que si alguien cambia un token y rompe el AA, `npm test` falla.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (negro sobre blanco da 21 en cualquier orden; pares de la paleta y `#777777` sobre blanco; inválidos rechazados y texto grande).
+- Resultados de la paleta (todos AA para texto normal, mínimo 4.5):
+
+| Par                                  | Contraste |
+| ------------------------------------ | --------- |
+| Texto sobre superficie               | 14.03     |
+| Texto suave sobre superficie         | 9.98      |
+| Texto tenue sobre superficie         | 7.51      |
+| Acento lima sobre fondo              | 13.82     |
+| Acento oro (formación) sobre fondo   | 10.68     |
+| Texto sobre acento lima              | 12.43     |
+| Texto sobre acento oro               | 9.61      |
+| Texto de error sobre superficie      | 9.49      |
+| Borde (`#304243`) sobre fondo        | 1.71      |
+| Borde fuerte (`#6d897a`) sobre fondo | 4.74      |
+| Borde fuerte sobre superficie        | 4.21      |
+
+**Por qué los campos usan `--color-borde-fuerte`:** el borde de un campo de formulario es lo único que muestra dónde se escribe, así que es un componente de interfaz y WCAG 1.4.11 le exige al menos 3:1 contra lo que tiene alrededor. `--color-borde` (`#304243`) da 1.71 sobre el fondo: sirve para separar tarjetas de forma decorativa, pero un campo con ese borde casi no se distingue. `--color-borde-fuerte` (`#6d897a`) da 4.74 sobre el fondo y 4.21 sobre la superficie, así que el campo se ve en los dos contextos.
+
+**Decisión propia:**
+
+- La prueba lee los colores de `primitivos.css` en vez de copiarlos: protege la paleta real, no una copia que podría quedarse desactualizada.
+- `cumpleAA` compara el valor redondeado, igual que lo informan las herramientas: `#777777` sobre blanco da 4.48 y no cumple para texto normal.
+
+**Pendiente:** conectar los tokens a `apps/web` (35), donde los campos usarán `--color-borde-fuerte`, y `TarjetaHeroe` con CSS Modules (36).
+
+Commit: el de este paso.
