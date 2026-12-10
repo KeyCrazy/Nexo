@@ -12,22 +12,25 @@ export function useCatalogo(url: string) {
     const controller = new AbortController();
     async function cargar() {
       setCarga({ estado: "cargando" });
-    try {
-      const datos = await cargarJSON<unknown>(url, controller.signal);
-      const resultado = esquemaCatalogo.safeParse(datos);
-      if (!resultado.success) {
-        const problema = resultado.error.issues[0];
-        throw new Error("Catalogo invalido: " + problema.path.join(".") + " → " + problema.message);
+      try {
+        const datos = await cargarJSON<unknown>(url, controller.signal);
+        const resultado = esquemaCatalogo.safeParse(datos);
+        if (!resultado.success) {
+          const problema = resultado.error.issues[0];
+          throw new Error(
+            "Catalogo invalido: " + problema.path.join(".") + " → " + problema.message,
+          );
+        }
+        setCarga({ estado: "listo", datos: resultado.data });
+      } catch (e) {
+        if (!controller.signal.aborted)
+          setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
       }
-      setCarga({ estado: "listo", datos: resultado.data });
-    } catch (e) {
-      if (!controller.signal.aborted) setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
-    }
     }
     cargar();
     return () => controller.abort();
   }, [url, intento]);
 
-  const recargar = () => setIntento(n => n + 1);
+  const recargar = () => setIntento((n) => n + 1);
   return { carga, recargar };
 }

@@ -7,11 +7,13 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 **Requisito:** instalar el proyecto con un solo gestor, conservar el lockfile, documentar la instalación reproducible y arrancar el laboratorio Vite.
 
 **Dónde:**
+
 - `docs/instalacion.md` → gestor elegido (npm), comando reproducible (`npm ci`) y sus equivalentes en pnpm y Yarn.
 - `package-lock.json` → único lockfile del repositorio (no hay `yarn.lock` ni `pnpm-lock.yaml`).
 - `package.json` → scripts `dev`, `build` y `typecheck`.
 
 **Cómo se comprueba:**
+
 - `node --version` → v24.21.0 (mínimo pedido: 22.12). `npm -v` → 11.19.0.
 - `npm install` una vez → se genera `package-lock.json`.
 - `npm run dev` → abrí http://localhost:5173 y aparece el catálogo con 18 héroes (captura `docs/capturas/paso1-catalogo.jpg`).
@@ -26,11 +28,13 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 **Requisito:** crear el componente `TarjetaHeroe`, usarlo en el map del catálogo pasando `heroe` y `onReclutar`, mostrar el héroe seleccionado, comprobar HMR y generar `dist` con build.
 
 **Dónde:**
+
 - `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe({ heroe, onReclutar })`; el botón llama a `onReclutar(heroe)`.
 - `labs/vite/src/App.tsx` → estado `seleccionado` y función `cambiarSelec(h)`; dentro de `heroes.map(...)` se renderiza `<TarjetaHeroe heroe={heroe} onReclutar={cambiarSelec} />`.
 - `packages/dominio/tipos.ts` → tipo `Heroe`, compartido con la futura app Next.js.
 
 **Cómo se comprueba:**
+
 - `npm run dev` → al pulsar Reclutar en Voltaria aparece «heroe seleccionado: Voltaria» (captura `docs/capturas/paso2-seleccion.jpg`).
 - HMR: con un héroe seleccionado cambié el `<h1>` de «NEXO» a «Mi central» y guardé; el título cambió sin recargar y la selección se mantuvo. La terminal mostró `hmr update /src/App.tsx`.
 - `npm run build` → `tsc --noEmit` sin errores y se generó `dist/index.html` y `dist/assets/` (un .js y un .css con hash).
@@ -43,6 +47,7 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 **Requisito:** sustituir los estados separados de carga por `EstadoCarga<Heroe[]>`, validar con Zod el catálogo recibido antes de guardarlo (id, nombre, rol, coste y estadísticas) y comprobar con un fixture que un coste en texto se rechaza y la interfaz muestra el error.
 
 **Dónde:**
+
 - `packages/dominio/estado.ts` → tipo `EstadoCarga<T>` con tres casos: `cargando`, `error` (con `mensaje`) y `listo` (con `datos`).
 - `packages/dominio/esquemas.ts` → `esquemaHeroe` (id, nombre, rol, coste, fuerza, inteligencia, velocidad y `arte` opcional) y `esquemaCatalogo` (`{ heroes: Heroe[] }`).
 - `packages/dominio/tipos.ts` → `Heroe = z.infer<typeof esquemaHeroe>`.
@@ -50,12 +55,14 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - `labs/vite/public/fixtures/catalogo` → fixture con `"coste": "dieciocho"`.
 
 **Cómo se comprueba:**
+
 - `npm run typecheck` y `npm run build` sin errores.
 - TypeScript obliga a comprobar el estado: al leer `carga.datos` fuera del caso `"listo"`, `tsc` da el error (captura `docs/capturas/paso3-errorEstadoCarga.jpg`).
 - Con `VITE_API_URL=/fixtures` en `.env.local` la app carga el fixture y muestra «Catalogo invalido: heroes.0.coste-->Invalid input: expected number, received string» con el botón Reintentar (captura `docs/capturas/paso3-errorCosteString.jpg`).
 - Sin `.env.local` la API real pasa la validación y aparecen los 18 héroes.
 
 **Decisión propia:**
+
 - Saqué el tipo `Heroe` del esquema con `z.infer` en vez de mantener un tipo escrito a mano, para que el tipo y la validación no puedan desincronizarse: si añado un campo al esquema, el tipo cambia solo.
 - Al principio pasaba el error del `catch` directamente como `mensaje`; como `e` es `any`, TypeScript no lo detectó, pero React falló con «Objects are not valid as a React child». Ahora guardo `e instanceof Error ? e.message : String(e)`.
 - Guardo `resultado.data.heroes` y no el JSON original, así solo entran en el estado datos ya validados.
@@ -70,15 +77,18 @@ Commit `c04fe7a`.
 **Requisito:** completar `filtrarHeroes` conservando nombre, parámetros y export; pasar las pruebas de la guía (BRUMA encuentra a Bruma, búsqueda vacía conserva los héroes, nombre inexistente devuelve `[]`) e integrarla en `App.tsx` con un cambio visible.
 
 **Dónde:**
+
 - `packages/dominio/filtrar.ts` → `filtrarHeroes(heroes, texto)`, función flecha que normaliza el texto con `trim()` y `toLocaleLowerCase()` y usa `heroes.filter` con un callback anónimo `heroe => ...includes(buscado)`.
 - `labs/vite/src/App.tsx` → estado `busqueda`, `<input type="search">` y `const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : []`; el catálogo pinta `filtrados.map(...)` o el mensaje «Ningún heroe coincide con "…"» si está vacío.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde.
 - `npm run typecheck` y `npm run build` sin errores.
 - En la app: con el campo vacío aparecen los 18 héroes (captura `docs/capturas/paso4-todosLosHeroes.jpg`); al escribir `BRUMA` solo aparece Bruma (captura `docs/capturas/paso4-busquedaBruma.jpg`); con un nombre inexistente aparece el mensaje de sin resultados (captura `docs/capturas/paso4-resultadoVacio.jpg`).
 
 **Decisión propia:**
+
 - Mi primera versión comparaba con `===` y lanzaba un error si `heroes` estaba vacío: la búsqueda vacía devolvía `[]` y no encontraba coincidencias parciales. La cambié a `includes`, que conserva todos los héroes con texto vacío y encuentra búsquedas parciales como «bru», y quité el `throw` porque un resultado vacío no es un error, es `[]`.
 - Normalizo el texto una sola vez fuera del `filter` (`buscado`) en lugar de en cada héroe.
 - En `App` calculo `filtrados` una vez antes del JSX para usar el mismo resultado en el contador, en el mensaje de vacío y en la lista; necesito la comprobación `carga.estado === "listo"` porque TypeScript no deja leer `carga.datos` en otro estado.
@@ -92,10 +102,12 @@ Commit `b4198f5`.
 **Requisito:** completar `resumirEquipo` para devolver un objeto con coste total, potencia y roles sin duplicados; pasar las pruebas de la guía (equipo vacío → coste 0 y potencia 0, tres héroes → coste 90 y potencia 211, roles sin duplicados) e integrarlo en `App.tsx`.
 
 **Dónde:**
+
 - `packages/dominio/resumir.ts` → `resumirEquipo(equipo)`: `reduce` para el coste, `reduce` + `Math.round` al final para la potencia (media de fuerza, inteligencia y velocidad de cada héroe) y `[...new Set(equipo.map(h => h.rol))]` para los roles.
 - `labs/vite/src/App.tsx` → estado `equipo: Heroe[]`; `reclutar(h)` añade con `[...actual, h]` y usa `some` para no repetir; `resumen = resumirEquipo(equipo)` se muestra en la sección «Mi equipo».
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde.
 - `npm run typecheck` y `npm run build` sin errores.
 - Sin reclutar: «Aún no has reclutado a nadie», coste 0 y potencia 0 (captura `docs/capturas/paso5-sinReclutar.jpg`).
@@ -104,6 +116,7 @@ Commit `b4198f5`.
 - Reclutar dos veces al mismo héroe no lo duplica en el equipo.
 
 **Decisión propia:**
+
 - Mi primera versión dividía la suma de estadísticas entre el número de héroes en vez de entre 3, redondeaba dentro del `reduce` y devolvía el `Set` directamente. Con tres héroes la división coincidía por casualidad, pero con uno solo la potencia salía triplicada. Ahora divido entre 3, redondeo una vez al final para no acumular error, y convierto el `Set` en array para que el tipo sea siempre `string[]` y la interfaz pueda usar `join`.
 - En el paso 2 guardaba solo el nombre del héroe seleccionado; para resumir un equipo necesito coste, rol y estadísticas, así que cambié el estado a `Heroe[]`, como había previsto en esa evidencia.
 - `reclutar` usa la forma funcional `setEquipo(actual => ...)` y no muta el array, para que React detecte el cambio, y comprueba por `id` con `some` para no reclutar dos veces al mismo héroe.
@@ -117,15 +130,18 @@ Commit `36a3afa`.
 **Requisito:** completar `reclutar(equipo, heroe)` para añadir un héroe sin mutar el array, sin duplicados y con un máximo de 4 integrantes, y `sumarCreditos(...costes)` con parámetro rest; pasar las pruebas de la guía e integrarlas en `App.tsx`.
 
 **Dónde:**
+
 - `packages/dominio/reclutar.ts` → `reclutar(equipo, heroe)`: si el `id` ya existe (`some`) o hay 4 integrantes devuelve el mismo `equipo`; si no, devuelve un array nuevo `[...equipo, heroe]`. `sumarCreditos(...costes)`: el rest recoge los argumentos en un array y `reduce` los suma.
 - `labs/vite/src/App.tsx` → `alReclutar(h)` llama a `setEquipo(actual => reclutar(actual, h))`; la sección «Mi equipo» muestra `sumarCreditos(...equipo.map(h => h.coste))` y el aviso «Equipo completo (4/4)» cuando `equipo.length >= 4`.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde (añade sin mutar, no admite duplicados ni un quinto integrante, `sumarCreditos(20, 30, 40)` → 90).
 - `npm run typecheck` y `npm run build` sin errores.
 - En la app: con 4 héroes aparece «Equipo completo (4/4)» y un quinto no entra (captura `docs/capturas/paso6-equipoLleno.jpg`); reclutar dos veces al mismo héroe no lo duplica; los créditos coinciden con la suma de las tarjetas.
 
 **Decisión propia:**
+
 - En el paso 5 la regla de no repetir héroes estaba dentro de `App`. La moví a `packages/dominio/reclutar.ts` y añadí el límite de 4, para que la regla esté en un solo sitio, se pueda probar sin React y la app Next.js la reutilice. Renombré la función de `App` a `alReclutar` para que no chocara con la del dominio.
 - `reclutar` nunca usa `push`: devuelve el mismo array cuando no hay cambios o uno nuevo con spread, así React detecta el cambio y el estado anterior no se modifica.
 - En `sumarCreditos(...equipo.map(h => h.coste))` se usan los dos operadores: el spread despliega el array en argumentos y el rest los vuelve a recoger en `costes`.
@@ -139,12 +155,14 @@ Commit `b65c35e`.
 **Requisito:** completar `etiquetaMision(mision?)` con desestructuración y `??` para que una misión ausente muestre «Sin misión / 100» y se conserven el presupuesto 0 y el nombre vacío; pasar las pruebas de la guía e integrarla en `App.tsx`.
 
 **Dónde:**
+
 - `packages/dominio/etiqueta.ts` → `etiquetaMision(mision?)`: `const { nombre, presupuesto } = mision ?? {}` y devuelve `nombre ?? "Sin misión"` y `presupuesto ?? 100`.
 - `packages/dominio/esquemas.ts` → `esquemaMision` (`nombre` y `presupuesto` con `.nullable().optional()`, `objetivo`, `rolesRequeridos`) y `esquemaCatalogo` ampliado con `misiones`.
 - `packages/dominio/tipos.ts` → `Mision` y `Catalogo` generados con `z.infer`.
 - `labs/vite/src/App.tsx` → estado `EstadoCarga<Catalogo>` y `misionId`; `<select>` con «Sin misión» y las misiones de la API; `mision = etiquetaMision(misiones.find(m => m.id === misionId))`; muestra `Créditos: {creditos} / {mision.presupuesto}` y «Presupuesto superado» si se pasa.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde (sin misión → «Sin misión / 100», conserva presupuesto 0, conserva nombre vacío).
 - `npm run typecheck` y `npm run build` sin errores.
 - Sin misión elegida aparece «Sin misión» con presupuesto 100 (captura `docs/capturas/paso7-sinMision.jpg`).
@@ -152,6 +170,7 @@ Commit `b65c35e`.
 - Si los créditos del equipo superan el presupuesto aparece «Presupuesto superado» (captura `docs/capturas/paso7-presupuestoSuperado.jpg`).
 
 **Decisión propia:**
+
 - Uso `??` y no `||`: `||` sustituiría también `0` y `""`, que son valores válidos. Tampoco uso valores por defecto en la desestructuración (`{ nombre = "Sin misión" }`) porque solo se aplican con `undefined`, y el tipo admite `null`.
 - Primero integré la función con `etiquetaMision(undefined)` (commit `02ef2ce`). Después vi que la API ya devolvía `misiones` y que Zod las descartaba, así que añadí `esquemaMision`, cambié el estado a `EstadoCarga<Catalogo>` y añadí un selector (commit `dd446ad`). `find` devuelve `undefined` cuando no hay misión elegida, que es justo el caso que resuelve `etiquetaMision`.
 - Sustituí el `type Mision` escrito a mano por `z.infer<typeof esquemaMision>`: el tipo anterior exigía `nombre` y `presupuesto`, aunque pueden faltar, y así tipo y validación no se desincronizan.
@@ -166,10 +185,12 @@ Commits `02ef2ce`, `dd446ad` y `f628807`.
 **Requisito:** completar `cargarJSON<T>(url, signal?)` con `async/await`: devolver el JSON de una respuesta 200, rechazar una respuesta 404 comprobando `response.ok` y propagar la señal de cancelación a `fetch`; integrarla en `App.tsx`.
 
 **Dónde:**
+
 - `packages/dominio/cargar.ts` → `cargarJSON<T>`: `await fetch(url, { signal })`, `throw new Error("Error " + status + " al cargar " + url)` si `!response.ok`, y `return response.json()`.
 - `labs/vite/src/App.tsx` → dentro del `useEffect`, la función `async cargar()` llama a `cargarJSON<unknown>(url, controller.signal)`, valida con `esquemaCatalogo.safeParse` y usa `try/catch` en lugar de la cadena `.then().catch()`. La limpieza del efecto hace `controller.abort()`.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde (200 devuelve el JSON, 404 rechaza, la señal llega a `fetch`).
 - `npm run typecheck` y `npm run build` sin errores.
 - Con una URL inexistente aparece «Error 404 al cargar …» con el botón Reintentar (captura `docs/capturas/paso8-errorCargar.jpg`).
@@ -177,6 +198,7 @@ Commits `02ef2ce`, `dd446ad` y `f628807`.
 - En la pestaña Network, la primera petición a `catalogo` aparece como cancelada: StrictMode monta el efecto dos veces y `abort()` detiene la primera (captura `docs/capturas/paso8-signalFunciona.jpg`).
 
 **Decisión propia:**
+
 - Llamo a `cargarJSON<unknown>` y no a `cargarJSON<Catalogo>`: el genérico no valida nada, solo le dice a TypeScript que confíe. Con `unknown` el compilador me obliga a pasar por `safeParse` antes de usar los datos, así no puedo saltarme Zod sin querer.
 - El callback de `useEffect` no puede ser `async` porque debe devolver la función de limpieza, no una promesa; por eso declaro `cargar()` dentro y la llamo.
 - En el `catch` ignoro el error si `controller.signal.aborted`: al cancelar, `fetch` lanza un `AbortError` que no es un fallo real y no debe mostrarse al usuario.
@@ -191,11 +213,13 @@ Commit `bf6cc11`.
 **Requisito:** sacar la carga del catálogo de `App.tsx` a un hook propio que use `cargarJSON`, con estado de carga y un botón de reintento que vuelva a pedir los datos; comprobar que la petición se cancela al desmontar durante una carga lenta y conectar `equipoReducer` a `useReducer`.
 
 **Dónde:**
+
 - `labs/vite/src/useCatalogo.ts` → `useCatalogo(url)`: estado `EstadoCarga<Catalogo>`, `intento` para reintentar, `useEffect` con dependencias `[url, intento]` que llama a `cargarJSON<unknown>(url, controller.signal)`, valida con `esquemaCatalogo.safeParse` y devuelve `{ carga, recargar }`. La limpieza del efecto hace `controller.abort()`.
 - `packages/dominio/equipo.ts` → `equipoReducer(equipo, accion)` con las acciones `añadir` (reutiliza `reclutar`), `quitar` y `vaciar`, tipadas en `AccionEquipo`.
 - `labs/vite/src/App.tsx` → `Central` usa `useCatalogo(URL_CATALOGO)` y `useReducer(equipoReducer, [])`; `alReclutar` hace `dispatch({ tipo: "añadir", heroe })`; botón «Vaciar equipo». `App` monta o desmonta `Central` con un botón visible solo en desarrollo (`import.meta.env.DEV`).
 
 **Cómo se comprueba:**
+
 - `npm run typecheck` y `npm run build` sin errores.
 - Se muestra «Buscando héroes…» mientras carga; ante un error, «Reintentar» vuelve a pedir el catálogo sin recargar la página (captura `docs/capturas/paso9-cargaYReintentar.jpg`).
 - Con Network en «Slow 3G», al pulsar «Desmontar catálogo» mientras carga, la petición a `catalogo` aparece como cancelada (captura `docs/capturas/paso9-desmontarCatalogo.jpg`).
@@ -203,6 +227,7 @@ Commit `bf6cc11`.
 - «Vaciar equipo» deja el equipo en 0 y se desactiva cuando ya está vacío (captura `docs/capturas/paso9-vaciarEquipoFunciona.jpg`).
 
 **Decisión propia:**
+
 - El archivo de partida usaba estados separados, no validaba con Zod, solo cargaba `heroes` y no tenía reintento. Adapté el hook a lo que ya tenía (`EstadoCarga<Catalogo>`, validación y misiones) para no perder funcionalidad de los pasos 3, 7 y 8.
 - El hook no pinta nada: devuelve el estado y `recargar`, y el componente decide cómo mostrarlos. La URL se define una sola vez en `App.tsx` y el hook la recibe por parámetro; en mi primera versión el hook la volvía a escribir y la ignoraba, lo que hacía inútil la dependencia `[url]`.
 - Como `App` es la raíz y nunca se desmonta, separé el contenido en `Central` para poder desmontarlo. El botón es una herramienta de prueba, así que solo se muestra en desarrollo y no aparece en el build.
@@ -217,17 +242,20 @@ Commit `ddaffdf`.
 **Requisito:** completar `equipoReducer(estado, accion)` con IDs (añadir hasta 4 distintos, retirar y vaciar, sin mutación), pasar las pruebas de la guía y conectarlo a un Context para que el equipo sea estado global.
 
 **Dónde:**
+
 - `packages/dominio/equipoReducer.ts` → `equipoReducer` con `switch` por `accion.tipo`: `añadir` (rechaza duplicados con `includes` y un quinto id, devuelve `[...estado, id]`), `retirar` (`filter`) y `vaciar` (`[]`).
 - `labs/vite/src/EquipoContext.tsx` → `EquipoProvider` guarda `useReducer(equipoReducer, [])` y lo comparte; `useEquipo()` lo lee y lanza un error si se usa fuera del Provider.
 - `labs/vite/src/App.tsx` → `App` envuelve todo en `EquipoProvider`; `Central` usa `useEquipo()`, obtiene los héroes del equipo buscando sus IDs en el catálogo y tiene botones «Retirar» y «Vaciar equipo».
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde.
 - `npm run typecheck` y `npm run build` sin errores.
 - Recluto varios héroes (captura `docs/capturas/paso10-equipoAntesDeDesmontar.jpg`), desmonto y vuelvo a montar el catálogo, y el equipo se conserva (captura `docs/capturas/paso10-equipoDespuesDeDesmontar.jpg`).
 - «Retirar» quita solo a ese héroe (captura `docs/capturas/paso10-retirarFunciona.jpg`); duplicados y quinto héroe siguen bloqueados.
 
 **Decisión propia:**
+
 - El estado guarda solo IDs y los héroes se obtienen del catálogo: así no duplico datos y el catálogo validado sigue siendo la única fuente de verdad.
 - Pongo el Provider por encima del componente que se desmonta: en el paso 9, con `useReducer` dentro de `Central`, el equipo se perdía al desmontar; ahora sobrevive.
 - `useEquipo` lanza un error fuera del Provider en lugar de devolver `null`, para detectar el fallo enseguida.
@@ -242,16 +270,19 @@ Commit `a44fa19`.
 **Requisito:** completar `serializarFiltros(nombre, rol)` con `URLSearchParams` para que la consulta conserve ñ, espacios y `&`, incluya nombre y rol y admita filtros vacíos; integrarla en `App.tsx`.
 
 **Dónde:**
+
 - `packages/dominio/filtros.ts` → `serializarFiltros(nombre, rol)`: `new URLSearchParams({ nombre, rol }).toString()`.
 - `labs/vite/src/App.tsx` → estados `busqueda` y `rol` inicializados desde `window.location.search`; un `useEffect` escribe `"?" + serializarFiltros(busqueda, rol)` en la URL con `history.replaceState`; `<select>` de roles (sin repetir, sacados del catálogo) que filtra junto con la búsqueda; línea «Consulta» que muestra la cadena generada.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde.
 - `npm run typecheck` y `npm run build` sin errores.
 - Con un nombre con espacios o `&` y un rol elegido, la consulta muestra los caracteres codificados (`+` para el espacio, `%26` para `&`) en pantalla y en la barra de direcciones (captura `docs/capturas/paso11-consultaCaracteryRol.jpg`).
 - Al recargar la página los filtros se conservan, porque se leen de la URL (captura `docs/capturas/paso11-despuesDeRecargar.jpg`).
 
 **Decisión propia:**
+
 - No construyo la consulta concatenando texto: un `&` dentro del nombre se interpretaría como otro parámetro. `URLSearchParams` codifica y decodifica de forma simétrica, así que `get("nombre")` devuelve exactamente lo que se escribió.
 - Guardo los filtros en la URL y no solo en el estado: así sobreviven a una recarga y se pueden compartir con un enlace. Uso `replaceState` en vez de `pushState` para no llenar el historial con una entrada por cada tecla.
 - Los valores iniciales de `useState` se leen con una función (`useState(() => ...)`) para que la URL solo se procese al montar el componente.
@@ -265,16 +296,19 @@ Commit `60102d5`.
 **Requisito:** implementar `EstadoCatalogo(props)` sin modificar sus props: cargando con `role="status"`, error con `role="alert"` y botón Reintentar, lista vacía con «Sin héroes» y lista con un botón por héroe que llama a `onSeleccionar(id)`; integrarlo en `App.tsx` y comprobar los cuatro estados con ratón y teclado.
 
 **Dónde:**
+
 - `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo(props)`: un `if` por estado (renderizado condicional); los botones son `<button type="button">` con `onClick={props.onReintentar}` y `onClick={() => props.onSeleccionar(heroe.id)}`.
 - `labs/vite/src/App.tsx` → `Central` usa `EstadoCatalogo` para la carga, el error con reintento (`onReintentar={recargar}`) y el caso sin resultados del filtro. `DemoEstadoCatalogo` (solo en desarrollo) es un panel desplegable con un `<select>` que cambia las props para ver los cuatro estados y muestra qué callback se llamó.
 
 **Cómo se comprueba:**
+
 - Pruebas de la guía: los 3 casos en verde (carga y error accesibles, lista vacía y nombres, reintentar y seleccionar llaman al callback).
 - `npm run typecheck` y `npm run build` sin errores.
 - Panel de prueba cerrado (captura `docs/capturas/paso12-estadoCerrado.jpg`) y cada estado: cargando (`paso12-estadoCargando.jpg`), error con Reintentar (`paso12-estadoError.jpg`), «Sin héroes» (`paso12-sinHeroes.jpg`) y lista con héroes (`paso12-listaConHeroes.jpg`).
 - Con teclado (Tab hasta «Raíz» y Enter) aparece «onSeleccionar recibió 37», el caso de ejemplo de la guía (captura `docs/capturas/paso12-seleccionar37.jpg`).
 
 **Decisión propia:**
+
 - Uso `<button>` nativos en lugar de `<div onClick>`: son accesibles con teclado y lectores de pantalla sin código extra, que es lo que pide probar «con ratón y teclado». `type="button"` evita que envíen un formulario si el componente acaba dentro de uno.
 - El componente no conoce de dónde vienen los datos ni qué hace al seleccionar: recibe todo por props y avisa con callbacks. Por eso lo pude usar en la app real (reintentar llama a `recargar`) y en el panel de prueba con datos falsos sin cambiarlo.
 - Sustituí mi carga, error y mensaje de «sin resultados» de `App.tsx` por este componente, para que esos estados se pinten igual en toda la app.
