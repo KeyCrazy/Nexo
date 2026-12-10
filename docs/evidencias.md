@@ -376,10 +376,35 @@ Commit `f12fa97`.
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `rutaHeroe(id)` (devuelve `/heroes/{id}` y rechaza ids que no sean enteros positivos) y `EnlaceHeroe({ heroe })`; crear `apps/web` con Next.js, copiar encima el esqueleto de `plantillas/web`, usar `EnlaceHeroe` en el catálogo, crear `loading.tsx`, `error.tsx` y `not-found.tsx`, y comprobar la navegación y la recarga de `/heroes/[id]`.
+
+**Dónde:**
+
+- `apps/web/components/EnlaceHeroe.tsx` → `rutaHeroe(id)` lanza un `Error` si `!Number.isInteger(id) || id <= 0`; `EnlaceHeroe` devuelve `<a href={rutaHeroe(heroe.id)}>{heroe.nombre}</a>`.
+- `apps/web/app/catalogo/page.tsx` → componente de servidor que pide `API_NEXO + "/catalogo"`, valida con `esquemaCatalogo` de `packages/dominio` y lista cada héroe con `EnlaceHeroe`.
+- `apps/web/app/heroes/[id]/page.tsx` → ruta dinámica: valida el id con `rutaHeroe`, pide `/heroes/{id}`, valida con `esquemaHeroe` y llama a `notFound()` si el id no es válido o la API responde 404.
+- `apps/web/app/heroes/[id]/not-found.tsx`, `apps/web/app/not-found.tsx`, `apps/web/app/error.tsx` (cliente, con botón Reintentar que llama a `reset`) y `apps/web/app/catalogo/loading.tsx`.
+- `plantillas/web/` → esqueleto de la guía, sacado de `nexo-avance.zip`, copiado sobre la app generada por `create-next-app`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (ruta con distintos ids, rechaza cero, negativos y decimales, enlace con nombre y destino).
+- `/catalogo` muestra los 18 héroes, cada uno con un enlace a `/heroes/{id}` (captura `docs/capturas/paso15-catalogo.jpg`).
+- Al pulsar un héroe se abre su expediente, y recargar `/heroes/1` directamente también funciona (captura `docs/capturas/paso15-expediente.jpg`).
+- `/heroes/73` muestra «Héroe no encontrado» con código HTTP 404; también `/heroes/abc`, `/heroes/0` y `/heroes/1.5` (captura `docs/capturas/paso15-heroNoEncontrado.jpg`).
+- En `apps/web`, `npm run lint` y `npm run build` sin errores; en la raíz siguen pasando `lint`, `format:check`, `typecheck`, `test` y `build`.
+
+**Decisión propia:**
+
+- `rutaHeroe` también valida el parámetro de la URL en el servidor: así `/heroes/abc` o `/heroes/1.5` van a «no encontrado» sin llegar a pedir nada a la API.
+- El catálogo y el expediente validan la respuesta con los esquemas de `packages/dominio`, el mismo código que usa el laboratorio Vite: un solo lugar define qué es un héroe válido.
+- Al principio puse `loading.tsx` en `app/`: Next.js empezaba a enviar la página con «Cargando…» antes de saber si el héroe existía, y el «no encontrado» llegaba con código 200. Lo moví a `app/catalogo/`, donde está la carga grande, y ahora el expediente inexistente responde con un 404 real.
+- La raíz no aplica su ESLint a `apps/web` (tiene su propia configuración de Next.js) ni a `plantillas/` (copia de referencia sin modificar). Añadí `!.env.example` al `.gitignore` de Next.js para subir la plantilla de variables sin subir `.env.local`.
+- En este paso uso `<a>` como pide la guía; más adelante se puede cambiar por `Link` de Next.js para navegar sin recargar la página.
+
+Commit `b68222f`.
+
+---
 
 ## Módulo 4 · Arquitecturas de rendering
 
