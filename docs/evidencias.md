@@ -320,10 +320,32 @@ Commit `8edc51b`.
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar los scripts de `package.json` (`dev`, `build`, `typecheck`, `lint`, `format:check`, `test`) con `build` encadenando la comprobación de tipos con `&&`; instalar y configurar ESLint, Prettier y Vitest, ejecutar los seis scripts y corregir sus errores.
+
+**Dónde:**
+
+- `package.json` → scripts `dev`, `build` (`npm run typecheck && vite build ...`), `typecheck`, `lint` (`eslint .`), `format:check` (`prettier --check .`) y `test` (`vitest run`); conserva `preview` y las dependencias del proyecto.
+- `eslint.config.js` → reglas recomendadas de JavaScript, `typescript-eslint` y `react-hooks`, más `react-refresh`; ignora `dist`, `.next`, `node_modules` y `.github`.
+- `.prettierrc.json` y `.prettierignore` → ancho de 100 y `endOfLine: "auto"`; ignora el lockfile, las capturas y el fixture.
+- `tests/dominio.test.ts` → 7 pruebas de Vitest sobre `filtrarHeroes`, `reclutar`, `sumarCreditos`, `equipoReducer` y `serializarFiltros`; `tsconfig.json` incluye `tests` para comprobar también sus tipos.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (JSON válido con seis scripts, tests sin modo watch, build con comprobación de tipos).
+- `npm run lint` sin errores ni avisos, `npm run format:check` sin archivos pendientes, `npm run typecheck` sin errores, `npm test` con 7 de 7 en verde y terminando solo, `npm run build` genera `dist/`, y `npm run dev` sirve la app (captura `docs/capturas/paso13-resultadosComandos.jpg`).
+- Con un archivo temporal con `const n: number = "texto"`, `npm run build` se detiene con `TS2322` antes de llegar a Vite.
+
+**Decisión propia:**
+
+- `build` llama a `npm run typecheck` en vez de repetir `tsc --noEmit`, para que la comprobación de tipos esté definida en un solo script. Vite no comprueba tipos por sí solo; sin el `&&` se podría publicar código con errores de TypeScript.
+- `test` usa `vitest run` y no `vitest`, porque el modo watch nunca termina y bloquearía la terminal o una integración continua.
+- Mi Git convierte los finales de línea a CRLF en Windows (`core.autocrlf=true`); con el valor por defecto de Prettier (`lf`) `format:check` fallaba en todos los archivos tras cada checkout, así que uso `endOfLine: "auto"`.
+- Formateé todo el proyecto con Prettier en este commit, sin cambios de lógica. El único aviso de lint (`EquipoContext.tsx` exporta el Provider y su hook) lo desactivé con un comentario que explica por qué: mantenerlos juntos solo pierde el Fast Refresh de ese archivo.
+- Las pruebas de Vitest repiten casos de los pasos 4, 6, 10 y 11 para que esas reglas se comprueben también en mi proyecto y no solo en la página.
+
+Commit `b2e6194`.
+
+---
 
 ## Módulo 3 · Testing frontend
 
