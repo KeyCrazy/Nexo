@@ -3,12 +3,11 @@ import { Suspense } from "react";
 import { esquemaCatalogo } from "../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { Pendiente } from "../components/Pendiente";
-import { cargarCatalogoServidor } from "../lib/catalogoServidor";
-import { API_NEXO } from "../lib/config";
+import { catalogoPublico } from "../lib/catalogoPublico";
 
 // Componente de servidor asíncrono: carga las misiones en cada petición.
 async function Misiones() {
-  const { misiones } = esquemaCatalogo.parse(await cargarCatalogoServidor(API_NEXO));
+  const { misiones } = esquemaCatalogo.parse((await catalogoPublico.obtener()).datos);
   return (
     <ul>
       {misiones.map((mision) => {
