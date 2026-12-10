@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "wasm": "wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm"
+    "wasm": "wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm",
+    "verificar": "node scripts/verificar.ts"
   },
   "dependencies": {
     "react": "18.3.1",
