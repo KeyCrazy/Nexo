@@ -1,4 +1,4 @@
-import { useState, useReducer } from "react";
+import { useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
@@ -6,21 +6,24 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { useCatalogo } from "./useCatalogo";
-import { equipoReducer } from "../../../packages/dominio/equipo";
+import { EquipoProvider, useEquipo } from "./EquipoContext";
 
 const URL_CATALOGO = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
 
 function Central() {
   const { carga, recargar } = useCatalogo(URL_CATALOGO);
   const [misionId, setMisionId] = useState<number | null>(null);
-  const [equipo, dispatch] = useReducer(equipoReducer, []);
+  const { ids, dispatch } = useEquipo();
   const [busqueda, setBusqueda] = useState("");
   function alReclutar(h: Heroe) {
-  dispatch({ tipo: "añadir", heroe: h });
-}
+    dispatch({ tipo: "añadir", id: h.id });
+  }
 
-
-  const filtrados = carga.estado === "listo" ? filtrarHeroes(carga.datos.heroes, busqueda) : [];
+  const heroes = carga.estado === "listo" ? carga.datos.heroes : [];
+  const equipo = ids
+    .map(id => heroes.find(h => h.id === id))
+    .filter((h): h is Heroe => h !== undefined);
+  const filtrados = filtrarHeroes(heroes, busqueda);
   const misiones = carga.estado === "listo" ? carga.datos.misiones : [];
   const mision = etiquetaMision(misiones.find(m => m.id === misionId));
   const creditos = sumarCreditos(...equipo.map(h => h.coste));
@@ -31,7 +34,10 @@ function Central() {
       <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)}/>
       <section>
         <h2>Mi equipo ({equipo.length})</h2>
-        <p>{equipo.map(h => h.nombre).join(", ") || "Aún no has reclutado a nadie"}</p>
+        <ul>
+          {equipo.map(h => <li key={h.id}>{h.nombre} <button onClick={() => dispatch({ tipo: "retirar", id: h.id })}>Retirar</button></li>)}
+        </ul>
+        {equipo.length === 0 && <p>Aún no has reclutado a nadie</p>}
         <label>
         Misión:{" "}
         <select value={misionId ?? ""} onChange={e => setMisionId(e.target.value === "" ? null : Number(e.target.value))}>
@@ -41,9 +47,9 @@ function Central() {
         </label>
         <p>Misión: {mision.nombre} · Créditos: {creditos} / {mision.presupuesto} · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
         {creditos > mision.presupuesto && <p role="alert">Presupuesto superado</p>}
-        {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}    
-         <button onClick={() => dispatch({ tipo: "vaciar" })} disabled={equipo.length === 0}>Vaciar equipo</button>
-         <hr />
+        {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}
+        <button onClick={() => dispatch({ tipo: "vaciar" })} disabled={equipo.length === 0}>Vaciar equipo</button>
+        <hr />
       </section>
       {filtrados.length === 0
       ? <p role="status">Ningún heroe coincide con "{busqueda}"</p>
@@ -56,8 +62,8 @@ function Central() {
 
 export function App() {
   const [visible, setVisible] = useState(true);
-  return <>
+  return <EquipoProvider>
     {import.meta.env.DEV && <button onClick={() => setVisible(v => !v)}>{visible ? "Desmontar catálogo" : "Montar catálogo"}</button>}
     {visible && <Central />}
-  </>;
+  </EquipoProvider>;
 }
