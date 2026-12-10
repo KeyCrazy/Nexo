@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useEquipo } from "../context/equipo";
 import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 import { obtenerHeroes } from "../lib/catalogo";
 import type { Heroe, Pagina } from "../lib/http";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { ListaTarjetas, TarjetaHeroe } from "./TarjetaHeroe";
 
 type Estado =
   | { estado: "cargando" }
@@ -30,7 +29,6 @@ export function HeroesPaginados() {
   const [numero, setNumero] = useState(1);
   const [intento, setIntento] = useState(0);
   const [carga, setCarga] = useState<Estado>({ estado: "cargando" });
-  const { ids, despachar } = useEquipo();
 
   useEffect(() => {
     let vigente = true;
@@ -80,20 +78,13 @@ export function HeroesPaginados() {
   const total = Math.max(1, Math.ceil(count / Math.max(1, results.length)));
   return (
     <section aria-label="Héroes para reclutar">
-      <ul>
+      <ListaTarjetas>
         {results.map((heroe) => (
           <li key={heroe.id}>
-            <EnlaceHeroe heroe={heroe} /> · {heroe.rol} · {heroe.coste} créditos{" "}
-            <button
-              type="button"
-              onClick={() => despachar({ tipo: "añadir", id: heroe.id })}
-              disabled={ids.includes(heroe.id)}
-            >
-              {ids.includes(heroe.id) ? "Reclutado" : "Reclutar"}
-            </button>
+            <TarjetaHeroe heroe={heroe} />
           </li>
         ))}
-      </ul>
+      </ListaTarjetas>
       <nav aria-label="Páginas de héroes">
         <button type="button" onClick={() => irA(numero - 1)} disabled={previous === null}>
           ← Página anterior

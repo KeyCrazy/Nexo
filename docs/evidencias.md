@@ -1100,3 +1100,34 @@ Commit: el de este paso.
 **Pendiente:** `TarjetaHeroe` con CSS Modules (paso 36).
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Componentes con tokens
+
+**Requisito:** escribir `apps/web/components/TarjetaHeroe.module.css` solo con tokens (superficie, borde, radio y transición; hover con borde fuerte, elevación de 3px y sombra; `.seleccionada` con el acento; cuerpo, rol y nombre con espacio y escala tipográfica; movimiento reducido), usarlo en `TarjetaHeroe.tsx` con la clase global `boton-primario` para «Reclutar», y sustituir las listas de héroes por la tarjeta.
+
+**Dónde:**
+
+- `apps/web/components/TarjetaHeroe.module.css` → `.tarjeta`, `.tarjeta:hover`, `.seleccionada`, `.cuerpo`, `.rol`, `.nombre`, más `.retrato` (recorte del atlas), `.datos` (coste y estadísticas) y `.rejilla` (lista en cuadrícula); `@media (prefers-reduced-motion: reduce)` quita el desplazamiento.
+- `apps/web/components/TarjetaHeroe.tsx` → ``className={`${styles.tarjeta} ${marcada ? styles.seleccionada : ""}`}``; retrato del atlas de la API, rol, nombre con `EnlaceHeroe` (paso 15), coste y estadísticas, y «Reclutar» con `boton-primario` que despacha `{ tipo: "añadir", id }` al `EquipoContext`. La tarjeta se marca como seleccionada cuando el héroe ya está en el equipo; el botón pasa a «Reclutado» y se desactiva con 4 héroes. `ListaTarjetas` pinta la rejilla.
+- `apps/web/components/FiltrosCatalogo.tsx` (`/catalogo`) y `apps/web/components/HeroesPaginados.tsx` (`/formacion/[id]`) → las listas de texto se sustituyeron por `TarjetaHeroe`; se quitaron los avisos «Pendiente» del paso 36.
+- `tests/estilos.test.ts` → 3 pruebas nuevas del módulo: tokens de tarjeta, hover y selección; sin colores, tamaños de letra ni espacios a mano; movimiento reducido.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (tarjeta, hover y selección con tokens; texto con fuentes y escala; sin colores ni espacios en px y con movimiento reducido).
+- `grep -rnE "#[0-9a-fA-F]{3,8}" apps/web/components --include=*.module.css` → «Sin colores escritos a mano».
+- `npm run build` en `apps/web` sin errores; con `next start`, `/catalogo` sirve las 18 tarjetas con su botón «Reclutar» y ningún aviso pendiente.
+- `npm test` → 189 de 189; `lint`, `typecheck` y `format:check` sin errores. Sin capturas en este paso.
+- Comprobación visual con `npm run dev`: las tarjetas deben verse como las de la referencia https://frontend-ucaldas-yanethm.fly.dev/ejemplos/nexo/ y, en `/formacion/1`, la tarjeta de un héroe reclutado se marca en dorado (por `.tema-formacion`) sin ninguna regla extra.
+
+**Decisión propia:**
+
+- `.seleccionada` usa `var(--color-acento)`: en la campaña es lima y dentro de `.tema-formacion` es dorado, así que la misma clase sirve para los dos temas.
+- La tarjeta es un componente de cliente porque recluta a través del `EquipoContext`; las dos listas ya eran de cliente, así que no cambia qué se renderiza en el servidor.
+- El retrato sale del atlas que devuelve la API (`arte.columna`, `arte.fila`), con `background-size` y `background-position` calculados en la tarjeta, como en el laboratorio del paso 2.
+
+**Pendiente:** aplicar el mismo criterio de módulos CSS al resto de componentes (cabecera, panel del equipo, formularios), que hoy usan las clases globales de `esqueleto.css` y `globals.css` con tokens.
+
+Commit: el de este paso.

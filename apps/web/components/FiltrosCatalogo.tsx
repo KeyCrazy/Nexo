@@ -5,8 +5,7 @@ import { useState } from "react";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { useEquipo } from "../context/equipo";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { ListaTarjetas, TarjetaHeroe } from "./TarjetaHeroe";
 
 type Props = {
   heroes: Heroe[];
@@ -18,7 +17,6 @@ export function FiltrosCatalogo({ heroes }: Props) {
   const parametros = useSearchParams();
   const router = useRouter();
   const ruta = usePathname();
-  const { ids, despachar } = useEquipo();
   const [nombre, setNombre] = useState(parametros.get("nombre") ?? "");
   const [rol, setRol] = useState(parametros.get("rol") ?? "");
 
@@ -54,20 +52,13 @@ export function FiltrosCatalogo({ heroes }: Props) {
       {visibles.length === 0 ? (
         <p>Ningún héroe coincide con los filtros.</p>
       ) : (
-        <ul>
+        <ListaTarjetas>
           {visibles.map((heroe) => (
             <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} /> · {heroe.rol} · {heroe.coste} créditos{" "}
-              <button
-                type="button"
-                onClick={() => despachar({ tipo: "añadir", id: heroe.id })}
-                disabled={ids.includes(heroe.id)}
-              >
-                {ids.includes(heroe.id) ? "Reclutado" : "Reclutar"}
-              </button>
+              <TarjetaHeroe heroe={heroe} />
             </li>
           ))}
-        </ul>
+        </ListaTarjetas>
       )}
     </section>
   );

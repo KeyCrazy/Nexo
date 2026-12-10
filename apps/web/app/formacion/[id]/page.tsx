@@ -25,9 +25,6 @@ export default async function Formacion({ params }: Props) {
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
           <HeroesPaginados />
-          <Pendiente pasos={[36]} titulo="Tarjetas para reclutar">
-            Sustituye la lista por TarjetaHeroe.
-          </Pendiente>
         </section>
         <PanelEquipo misionId={misionId} />
       </div>

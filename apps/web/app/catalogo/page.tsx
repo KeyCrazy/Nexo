@@ -1,6 +1,5 @@
 import { esquemaCatalogo } from "../../../../packages/dominio/esquemas";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { Pendiente } from "../../components/Pendiente";
 import { catalogoPublico } from "../../lib/catalogoPublico";
 import { actualizarCatalogo } from "./acciones";
 
@@ -25,9 +24,6 @@ export default async function Catalogo() {
         <button type="submit">Actualizar</button>
       </form>
       <FiltrosCatalogo heroes={heroes} />
-      <Pendiente pasos={[36]} titulo="Tarjetas del catálogo">
-        Sustituye la lista por {"<TarjetaHeroe key={heroe.id} heroe={heroe} />"}.
-      </Pendiente>
     </main>
   );
 }
