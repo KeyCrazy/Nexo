@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { describirError } from "./http";
 
 // ---------- Equipo ----------
 
@@ -92,9 +93,5 @@ export type FormularioMision = z.input<typeof misionSchema>;
 
 // ---------- Errores del servidor ----------
 
-// "status · mensaje" de un error de la API o de red, para mostrarlo en el formulario.
-export function mensajeServidor(error: unknown) {
-  const status = (error as { status?: number }).status;
-  const mensaje = error instanceof Error ? error.message : String(error);
-  return status ? status + " · " + mensaje : mensaje + ". Revisa tu conexión y reintenta.";
-}
+// Error HTTP, de red o de formato, explicado para mostrarlo en el formulario.
+export const mensajeServidor = describirError;
