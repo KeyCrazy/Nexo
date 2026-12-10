@@ -657,10 +657,35 @@ Commit `059936a`.
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `crearPresupuesto(limite)` con `@preact/signals-core`, que devuelve `{costes, disponible, añadir, retirar}`: `costes` es `signal<number[]>([])`, `disponible` es un `computed` (límite menos la suma), `añadir` y `retirar` no mutan los arrays y cada llamada crea un presupuesto independiente. En un laboratorio con `@preact/signals-react`, mostrar `disponible.value` con controles de reclutar y retirar, sin sincronizar estado con `useEffect`, y compararlo con el Context del proyecto.
+
+**Dónde:**
+
+- `labs/signals/` → laboratorio creado con `npm create vite@latest labs/signals -- --template react-ts`, con `@preact/signals-core` y `@preact/signals-react` instalados.
+- `labs/signals/src/presupuesto.ts` → `crearPresupuesto(limite)`: `costes = signal<number[]>([])`, `disponible = computed(() => limite - suma)`, `añadir(coste)` asigna `[...costes.value, coste]` y `retirar(indice)` asigna `costes.value.filter(...)`.
+- `labs/signals/src/App.tsx` → `useSignals()` y un presupuesto por montaje (`useState(() => crearPresupuesto(100))`); muestra «Disponible: X de 100», seis héroes reales con «Reclutar», la lista de costes con «Retirar» y el saldo en rojo si se supera el límite; incluye una sección que compara signals con el Context del proyecto.
+- `tests/presupuesto.test.ts` → 5 pruebas: saldo tras añadir y retirar, notificación a suscriptores (y que deja de notificar al cancelar), arrays sin mutar, presupuestos independientes e índice inexistente.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (saldo derivado tras añadir y retirar; notificación de cambios y arrays sin mutar; dos presupuestos independientes).
+- `npm test` → 104 de 104 en verde; `lint`, `format:check` y `typecheck` en la raíz; en `labs/signals`, `npm run build` y `npm run lint` (oxlint) sin errores.
+- Al abrir el laboratorio se ve «Disponible: 100 de 100» (captura `docs/capturas/paso23-inicial.jpg`).
+- Reclutar a Órbita (25) y Raíz (30) deja «Disponible: 45» (captura `docs/capturas/paso23-reclutar.jpg`); retirar el primero deja «Disponible: 70» (captura `docs/capturas/paso23-retirar.jpg`).
+- Al pasar de 100 el saldo queda en negativo y se marca en rojo (captura `docs/capturas/paso23-excedido.jpg`).
+
+**Decisión propia:**
+
+- `disponible` es un `computed` y no otro estado: no puede quedar desincronizado con `costes` y no necesita `useEffect`. Se recalcula solo cuando cambia `costes`.
+- Asigno un array nuevo en lugar de usar `push` o `splice`: la signal compara por referencia y, si mutara el mismo array, no avisaría a nadie (y los valores leídos antes cambiarían a escondidas).
+- Creo el presupuesto con `useState(() => crearPresupuesto(100))` para que cada montaje tenga el suyo y no se cree uno nuevo en cada render.
+- Comparación con el proyecto: el Context con `useReducer` de `apps/web` vuelve a pintar a todos sus consumidores en cada cambio; con signals solo se actualiza lo que lee la signal, y la lógica se prueba sin React. En `apps/web` mantengo Context porque el equipo lo comparten varias pantallas y ya está probado; este laboratorio queda como comparación.
+
+**Pendiente:** nada en este paso.
+
+Commit `8e34d41`.
+
+---
 
 ## Módulo 6 · WebAssembly
 
