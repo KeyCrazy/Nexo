@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { esquemaHeroe } from "../../../../../packages/dominio/esquemas";
 import { rutaHeroe } from "../../../components/EnlaceHeroe";
 import { Pendiente } from "../../../components/Pendiente";
-import { API_NEXO } from "../../../lib/config";
+import { obtenerHeroe } from "../../../lib/catalogo";
+import type { Heroe } from "../../../lib/http";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -21,10 +21,14 @@ export default async function ExpedienteHeroe({ params }: Props) {
     notFound();
   }
 
-  const respuesta = await fetch(API_NEXO + "/heroes/" + numero);
-  if (respuesta.status === 404) notFound();
-  if (!respuesta.ok) throw new Error("No pudimos cargar el héroe (" + respuesta.status + ")");
-  const heroe = esquemaHeroe.parse(await respuesta.json());
+  let heroe: Heroe;
+  try {
+    heroe = await obtenerHeroe(numero);
+  } catch (error) {
+    // Un 404 de la API es «no encontrado»; cualquier otro fallo va a error.tsx (con Reintentar).
+    if ((error as { status?: number }).status === 404) notFound();
+    throw error;
+  }
 
   return (
     <main className="pagina">
@@ -34,9 +38,8 @@ export default async function ExpedienteHeroe({ params }: Props) {
       <p>
         {heroe.rol} · {heroe.coste} créditos
       </p>
-      <Pendiente pasos={[17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17). Muestra retrato y las estadísticas recorriendo
-        el objeto (paso 5).
+      <Pendiente pasos={[5]} titulo="Retrato y estadísticas">
+        Muestra el retrato y las estadísticas recorriendo el objeto (paso 5).
       </Pendiente>
     </main>
   );
