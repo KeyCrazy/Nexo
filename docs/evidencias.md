@@ -239,10 +239,26 @@ Commit `a44fa19`.
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `serializarFiltros(nombre, rol)` con `URLSearchParams` para que la consulta conserve ñ, espacios y `&`, incluya nombre y rol y admita filtros vacíos; integrarla en `App.tsx`.
+
+**Dónde:**
+- `packages/dominio/filtros.ts` → `serializarFiltros(nombre, rol)`: `new URLSearchParams({ nombre, rol }).toString()`.
+- `labs/vite/src/App.tsx` → estados `busqueda` y `rol` inicializados desde `window.location.search`; un `useEffect` escribe `"?" + serializarFiltros(busqueda, rol)` en la URL con `history.replaceState`; `<select>` de roles (sin repetir, sacados del catálogo) que filtra junto con la búsqueda; línea «Consulta» que muestra la cadena generada.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde.
+- `npm run typecheck` y `npm run build` sin errores.
+- Con un nombre con espacios o `&` y un rol elegido, la consulta muestra los caracteres codificados (`+` para el espacio, `%26` para `&`) en pantalla y en la barra de direcciones (captura `docs/capturas/paso11-consultaCaracteryRol.jpg`).
+- Al recargar la página los filtros se conservan, porque se leen de la URL (captura `docs/capturas/paso11-despuesDeRecargar.jpg`).
+
+**Decisión propia:**
+- No construyo la consulta concatenando texto: un `&` dentro del nombre se interpretaría como otro parámetro. `URLSearchParams` codifica y decodifica de forma simétrica, así que `get("nombre")` devuelve exactamente lo que se escribió.
+- Guardo los filtros en la URL y no solo en el estado: así sobreviven a una recarga y se pueden compartir con un enlace. Uso `replaceState` en vez de `pushState` para no llenar el historial con una entrada por cada tecla.
+- Los valores iniciales de `useState` se leen con una función (`useState(() => ...)`) para que la URL solo se procese al montar el componente.
+
+Commit `60102d5`.
+
+---
 
 ## Módulo 4 · Componentes UI modernos
 
