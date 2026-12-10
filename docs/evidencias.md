@@ -554,10 +554,39 @@ Commit `2e1a8f7`.
 
 ## Módulo 5 · Formularios complejos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** definir `equipoSchema` con Zod (nombre recortado de 3 a 60 caracteres; integrantes, array de 2 a 4 enteros positivos únicos) e implementar `leerFormulario(form)`, que lee nombre y todos los campos integrantes de `FormData`, convierte los IDs a número y devuelve `equipoSchema.safeParse(datos)`; conectar el esquema con React Hook Form y `zodResolver`, con campos dinámicos, errores junto a cada campo y errores del servidor, enviando solo cuando `success` es true.
+
+**Dónde:**
+
+- `apps/web/lib/formulario.ts` → `equipoSchema`, `leerFormulario` (con `FormData.getAll`), `formularioEquipoSchema` (la misma regla con integrantes como `{ id }`, porque `useFieldArray` trabaja con objetos), `credencialesSchema`, `misionSchema` y `mensajeServidor`.
+- `apps/web/components/FormularioEquipo.tsx` → `useForm` con `zodResolver(formularioEquipoSchema)` y `useFieldArray`: «Añadir integrante» y «Quitar» (de 2 a 4), selector de héroe por integrante, error junto a cada campo, error de lista («No repitas integrantes») y error del servidor con `setError("root.servidor")`. Antes de enviar vuelve a comprobar con `equipoSchema.safeParse` y solo envía `data` si `success` es true.
+- `apps/web/components/GestionEquipos.tsx` → «Crear equipo» y «Reemplazar» (PUT) usan `FormularioEquipo`; «Cambiar nombre» valida con el mismo esquema del nombre. `apps/web/app/equipos/page.tsx` pasa los héroes del catálogo para los selectores.
+- `apps/web/components/FormularioAcceso.tsx` y `apps/web/components/FormularioMision.tsx` → React Hook Form + Zod con errores por campo (alias y clave; nombre, lugar, presupuesto, objetivo y roles) y error del servidor (401, 409, 403).
+- `apps/web/components/PanelEquipo.tsx` → «Guardar equipo» de la formación valida con `equipoSchema` y muestra los errores con `z.flattenError`.
+- `tests/formulario.test.ts` → 13 pruebas: recorte y conversión desde `FormData`, ID no numérico, los siete límites del enunciado, mensaje de repetidos, ruta del error en el esquema del formulario, credenciales y misión.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (recorta nombre y convierte IDs de FormData; rechaza límites e IDs repetidos; entrega el resultado discriminado de Zod).
+- `npm test` → 68 de 68 en verde; `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- En `/equipos`, enviar el formulario vacío muestra el error junto al nombre y junto a cada integrante sin llamar a la API (captura `docs/capturas/paso20-erroresCampos.jpg`).
+- Elegir el mismo héroe dos veces muestra «No repitas integrantes» (captura `docs/capturas/paso20-repetidos.jpg`).
+- «Añadir integrante» agrega campos hasta 4 y entonces se desactiva; «Quitar» no baja de 2 (captura `docs/capturas/paso20-dinamicos.jpg`).
+- Con datos válidos el equipo se crea y aparece en la lista consultada de nuevo a la API (captura `docs/capturas/paso20-equipoCreado.jpg`).
+- Los errores del servidor (por ejemplo el 403 al publicar una misión como operador) se muestran dentro del formulario.
+
+**Decisión propia:**
+
+- Un solo archivo de esquemas para formulario y servidor: las reglas (3 a 60, 2 a 4, sin repetir) se escriben una vez y valen igual en `/equipos`, en la formación y en las pruebas.
+- `useFieldArray` necesita objetos, así que el formulario usa `{ id }` y al enviar se convierte a `number[]`, el formato de la API; la conversión se vuelve a validar con `equipoSchema` antes de enviar.
+- Uso `noValidate` en los formularios para que los mensajes sean los de Zod, en español y junto al campo, en lugar de las burbujas del navegador.
+- Los errores del servidor van en `errors.root.servidor`: no se confunden con los de un campo y desaparecen al volver a enviar.
+
+**Pendiente:** validar en tiempo de ejecución las respuestas de equipo con `interpretarEquipo` (paso 21).
+
+Commit `5c1780d`.
+
+---
 
 ## Módulo 5 · APIs type-safe
 
