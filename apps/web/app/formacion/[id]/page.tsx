@@ -1,11 +1,7 @@
 import Link from "next/link";
-import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
+import { HeroesPaginados } from "../../../components/HeroesPaginados";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { Pendiente } from "../../../components/Pendiente";
-import { esquemaCatalogo } from "../../../../../packages/dominio/esquemas";
-import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
-import { API_NEXO } from "../../../lib/config";
-
 type Props = {
   params: Promise<{ id: string }>;
 };
@@ -15,7 +11,6 @@ type Props = {
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
-  const { heroes } = esquemaCatalogo.parse(await cargarCatalogoServidor(API_NEXO));
   return (
     <main className="pagina tema-formacion">
       <Link href="/">← Volver a la campaña</Link>
@@ -28,10 +23,9 @@ export default async function Formacion({ params }: Props) {
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo heroes={heroes} />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
+          <HeroesPaginados />
+          <Pendiente pasos={[25, 36]} titulo="Tarjetas para reclutar">
+            Sustituye la lista por TarjetaHeroe y usa la caché del paso 25.
           </Pendiente>
         </section>
         <PanelEquipo misionId={misionId} />

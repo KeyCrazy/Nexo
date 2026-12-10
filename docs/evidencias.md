@@ -441,10 +441,40 @@ Commit `74f65f3`.
 
 ## Módulo 5 · Servicios web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar en `apps/web/lib/catalogo.ts` `obtenerHeroes(pagina)` (GET `/heroes?pagina=`) y `obtenerHeroe(id)` (GET `/heroes/{id}`), y en `apps/web/lib/equipos.ts` `crearEquipo(token, datos)` (POST `/equipos` con JSON, `Content-Type` y `Authorization: Bearer`); propagar los errores HTTP con su status y los de red, y conectarlos a las tarjetas, al detalle y al formulario con carga, error y reintento.
+
+**Dónde:**
+
+- `apps/web/lib/http.ts` → tipos `Heroe`, `Pagina<T>`, `EntradaEquipo`, `Equipo`, validadores (`esHeroe`, `esPaginaDeHeroes`, `esEquipo`) y `pedir(ruta, valida, opciones)`: si falla la red lanza `Error("No se pudo conectar con la API")`; si `!respuesta.ok` lanza un `Error` con el mensaje de la API y `status` numérico; si la forma no coincide lanza `Error("Respuesta inválida")`.
+- `apps/web/lib/catalogo.ts` → `obtenerHeroes(pagina)` y `obtenerHeroe(id)`.
+- `apps/web/lib/equipos.ts` → `crearEquipo(token, datos)`.
+- `apps/web/lib/servicios.ts` → reexporta los tres métodos y los tipos.
+- `apps/web/components/HeroesPaginados.tsx` → componente cliente que muestra 6 tarjetas por página con `obtenerHeroes`, botones «Página anterior» / «Página siguiente» según `previous` y `next`, estados de carga, error y «Reintentar», y botón «Reclutar».
+- `apps/web/components/PanelEquipo.tsx` → formulario «Nombre del equipo» + «Guardar equipo» que llama a `crearEquipo` y muestra el equipo creado o el error con su status.
+- `apps/web/app/heroes/[id]/page.tsx` → usa `obtenerHeroe`; un 404 llama a `notFound()`.
+- `apps/web/app/formacion/[id]/page.tsx` → usa `HeroesPaginados` y `PanelEquipo`.
+- `tests/servicios.test.ts` → 7 pruebas con `fetch` simulado: página completa, detalle por ID, POST con token y cuerpo, error HTTP con status, error de red y respuesta inválida.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (GET paginado conserva count, next, previous y results; GET detalle usa el ID; POST usa token y datos y propaga HTTP y red).
+- `npm test` → 25 de 25 en verde (captura `docs/capturas/paso17-25test.jpg`); `lint`, `format:check`, `typecheck` y `build` sin errores en la raíz, y `lint` y `build` en `apps/web`.
+- `/formacion/1` muestra la página 1 con 6 de los 18 héroes (captura `docs/capturas/paso17-formacion1.jpg`) y «Página siguiente» carga la página 2 (captura `docs/capturas/paso17-siguientePaginaHeroes.jpg`).
+- `/heroes/1` muestra el expediente de Voltaria recibido de la API (captura `docs/capturas/paso17-detalleHeroe!.jpg`); `/heroes/73` responde 404.
+- «Guardar equipo» sin sesión muestra el error 401 de la API (captura `docs/capturas/paso17-guardarEquipo.jpg`).
+
+**Decisión propia:**
+
+- Separé la petición común (`pedir`) de los métodos: el manejo de red, HTTP y forma de la respuesta se escribe una vez y los servicios del paso 18 la reutilizarán.
+- Valido la forma de cada respuesta antes de devolverla: si la API cambia, falla en un punto claro («Respuesta inválida») en lugar de romper la interfaz más adelante.
+- La paginación se hace en el navegador porque cambiar de página es una interacción; el catálogo sigue usando `cargarCatalogoServidor` del paso 16.
+- El token no se guarda en el repositorio: hasta el paso 19 el POST responde 401, y para probar el 201 se usa un token de Postman solo durante la prueba.
+
+**Pendiente:** volver a consultar la lista tras crear el equipo necesita `listarEquipos` (paso 18).
+
+Commit `fae1c3c`.
+
+---
 
 ## Módulo 5 · REST API
 
