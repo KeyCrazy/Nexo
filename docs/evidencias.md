@@ -819,10 +819,37 @@ Commits `ca6c063`, `61e82b9`, `0bd8392` y `44e05ef`.
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `comprobarPublicacion(frontend, api)`, que consulta `GET {frontend}/catalogo` y `GET {api}/salud`, devuelve el status de cada una (`null` si falla por red, sin dejar de comprobar la otra), `lista: true` solo con 200 y 200, y normaliza las barras finales; publicar `apps/web` en Vercel con `NEXT_PUBLIC_NEXO_API`, ejecutar el script contra las URLs reales, comprobar rutas directas, login y CRUD, y guardar URL HTTPS, commit y ensayo de rollback en `docs/despliegue.md`.
+
+**Dónde:**
+
+- `scripts/comprobarPublicacion.ts` → `comprobarPublicacion`: quita las barras finales, hace las dos peticiones a la vez con `Promise.all` y cada una captura su propio fallo de red (`estado()` devuelve `null`), así una no impide la otra.
+- `scripts/verificar.ts` + `npm run verificar -- <url>` → ejecuta la prueba con Node (sin depender del CORS del navegador), imprime el resultado y sale con código 0 o 1.
+- `tests/comprobarPublicacion.test.ts` → 8 pruebas con `fetch` simulado: URLs sin barras dobles, 200/200, 404/200, 200/503, 301/200 y fallo de red en cada lado.
+- `docs/despliegue.md` → URL, commit, configuración de Vercel, resultados de la prueba de humo, comprobación manual y ensayo de rollback.
+- `tsconfig.json` → `scripts` entra en el `typecheck`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (ambas URLs sin duplicar barras; 200/200 da `lista: true`; 404 o red da `lista: false` y conserva la otra respuesta).
+- `npm test` → 141 de 141 en verde; `lint`, `format:check` y `typecheck` sin errores.
+- Producción: https://nexo-ten-indol.vercel.app (HTTPS con HSTS), desplegado desde `main` (captura `docs/capturas/paso28-vercel.jpg`).
+- `npm run verificar -- https://nexo-ten-indol.vercel.app/` → `{"lista":true,"frontend":200,"api":200}` (captura `docs/capturas/paso28-verificar.jpg`); con un dominio inexistente → `{"lista":false,"frontend":null,"api":200}` y código de salida 1.
+- Rutas directas: `/formacion/1` abierta directamente en producción (captura `docs/capturas/paso28-rutaDirecta.jpg`); con `curl`, `/`, `/heroes/3`, `/formacion/1`, `/equipos`, `/ingresar` y `/coordinacion` responden 200.
+- Rollback ensayado de `c5acbf8` (PR #29) a `7ca5152` (PR #28) con la prueba de humo en verde después (captura `docs/capturas/paso28-rollback.jpg`).
+
+**Decisión propia:**
+
+- `Promise.all` con un `try/catch` dentro de cada petición, en vez de `Promise.allSettled`: el resultado ya es el status o `null`, que es justo lo que devuelve la función.
+- La prueba de humo usa `/catalogo` porque es una página que depende de la API en el servidor: si la variable de entorno estuviera mal, fallaría.
+- La URL de la API no es secreta y va como variable de entorno; en Vercel no se configura ningún token ni clave.
+- El Install Command instala la raíz antes que `apps/web`, por el mismo problema de `zod` que detectó la CI en el paso 27.
+
+**Pendiente:** completar en `docs/despliegue.md` el login y CRUD en producción y el tiempo del rollback; la prueba de recorrido de Playwright contra la URL publicada.
+
+Commits `89d1d44`, `addc55e` (segundo despliegue para el rollback) y los merges `7ca5152` y `c5acbf8`.
+
+---
 
 ## Módulo 6 · Profesionalización frontend
 

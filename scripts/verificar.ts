@@ -4,7 +4,11 @@ import { comprobarPublicacion } from "./comprobarPublicacion.ts";
 
 const API_DOCENTE = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 
-const [frontend, api = process.env.NEXT_PUBLIC_NEXO_API ?? API_DOCENTE] = process.argv.slice(2);
+const [frontendArg, apiArg = process.env.NEXT_PUBLIC_NEXO_API ?? API_DOCENTE] =
+  process.argv.slice(2);
+// Solo para mostrar las URLs sin barra final; comprobarPublicacion ya las normaliza.
+const frontend = frontendArg?.replace(/\/+$/, "");
+const api = apiArg.replace(/\/+$/, "");
 
 if (!frontend) {
   console.error("Indica la URL del frontend: node scripts/verificar.ts https://tu-app.vercel.app");
