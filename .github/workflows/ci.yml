@@ -17,8 +17,8 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -41,12 +41,19 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+      # apps/web importa packages/dominio, que usa zod: desde esa carpeta Node solo lo
+      # encuentra en el node_modules de la raíz, así que se instalan sus dependencias.
+      - name: Dependencias de la raíz (packages/dominio)
+        run: npm ci --omit=dev
+        working-directory: .
       - run: npm ci
       - run: npm run lint
       - run: npm run build
@@ -58,8 +65,8 @@ jobs:
       run:
         working-directory: labs/signals
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
