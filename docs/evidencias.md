@@ -210,12 +210,32 @@ Commit `bf6cc11`.
 
 Commit `ddaffdf`.
 
+---
+
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** completar `equipoReducer(estado, accion)` con IDs (añadir hasta 4 distintos, retirar y vaciar, sin mutación), pasar las pruebas de la guía y conectarlo a un Context para que el equipo sea estado global.
+
+**Dónde:**
+- `packages/dominio/equipoReducer.ts` → `equipoReducer` con `switch` por `accion.tipo`: `añadir` (rechaza duplicados con `includes` y un quinto id, devuelve `[...estado, id]`), `retirar` (`filter`) y `vaciar` (`[]`).
+- `labs/vite/src/EquipoContext.tsx` → `EquipoProvider` guarda `useReducer(equipoReducer, [])` y lo comparte; `useEquipo()` lo lee y lanza un error si se usa fuera del Provider.
+- `labs/vite/src/App.tsx` → `App` envuelve todo en `EquipoProvider`; `Central` usa `useEquipo()`, obtiene los héroes del equipo buscando sus IDs en el catálogo y tiene botones «Retirar» y «Vaciar equipo».
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde.
+- `npm run typecheck` y `npm run build` sin errores.
+- Recluto varios héroes (captura `docs/capturas/paso10-equipoAntesDeDesmontar.jpg`), desmonto y vuelvo a montar el catálogo, y el equipo se conserva (captura `docs/capturas/paso10-equipoDespuesDeDesmontar.jpg`).
+- «Retirar» quita solo a ese héroe (captura `docs/capturas/paso10-retirarFunciona.jpg`); duplicados y quinto héroe siguen bloqueados.
+
+**Decisión propia:**
+- El estado guarda solo IDs y los héroes se obtienen del catálogo: así no duplico datos y el catálogo validado sigue siendo la única fuente de verdad.
+- Pongo el Provider por encima del componente que se desmonta: en el paso 9, con `useReducer` dentro de `Central`, el equipo se perdía al desmontar; ahora sobrevive.
+- `useEquipo` lanza un error fuera del Provider en lugar de devolver `null`, para detectar el fallo enseguida.
+- Este reducer sustituye a `equipo.ts` del paso 9 (que guardaba héroes completos), para no tener dos fuentes de la misma regla. Añadí el botón «Retirar», que quedó pendiente en el paso 9.
+
+Commit `a44fa19`.
+
+---
 
 ## Módulo 5 · Formatos de intercambio
 
