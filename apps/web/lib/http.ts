@@ -25,6 +25,8 @@ export type Equipo = {
   potencia: number;
   roles: string[];
 };
+export type EntradaAsignacion = { equipoId: number; misionId: number };
+export type Asignacion = { id: number; usuarioId: number; equipoId: number; misionId: number };
 
 // ---------- Validación de respuestas (sin dependencias) ----------
 
@@ -73,10 +75,38 @@ export function esEquipo(v: unknown): v is Equipo {
   );
 }
 
+export function esAsignacion(v: unknown): v is Asignacion {
+  return (
+    esObjeto(v) &&
+    esNumero(v.id) &&
+    esNumero(v.usuarioId) &&
+    esNumero(v.equipoId) &&
+    esNumero(v.misionId)
+  );
+}
+
+// Las listas privadas son arrays (no páginas): valida cada elemento.
+export const listaDe =
+  <T>(valida: (v: unknown) => v is T) =>
+  (v: unknown): v is T[] =>
+    Array.isArray(v) && v.every(valida);
+
+// Un 204 no tiene cuerpo: pedir devuelve undefined y esto lo acepta.
+export const esVacio = (v: unknown): v is void => v === undefined;
+
+// Opciones de una petición privada: siempre Authorization y, si hay cuerpo, JSON.
+export function conToken(token: string, metodo = "GET", cuerpo?: unknown): RequestInit {
+  const headers: Record<string, string> = { Authorization: "Bearer " + token };
+  if (cuerpo === undefined) return { method: metodo, headers };
+  headers["Content-Type"] = "application/json";
+  return { method: metodo, headers, body: JSON.stringify(cuerpo) };
+}
+
 // ---------- Petición común a todos los servicios ----------
 
 // HTTP fallido → Error con el mensaje de la API y status numérico.
 // Fallo de red → Error sin status. Respuesta con otra forma → Error("Respuesta inválida").
+// 204 → no se lee JSON y se devuelve undefined.
 export async function pedir<T>(
   ruta: string,
   valida: (v: unknown) => v is T,
@@ -87,6 +117,11 @@ export async function pedir<T>(
     respuesta = await fetch(API_NEXO.replace(/\/+$/, "") + ruta, opciones);
   } catch {
     throw new Error("No se pudo conectar con la API");
+  }
+
+  if (respuesta.status === 204) {
+    if (!valida(undefined)) throw new Error("Respuesta inválida");
+    return undefined as T;
   }
 
   let cuerpo: unknown = null;

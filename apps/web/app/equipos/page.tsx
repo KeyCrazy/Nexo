@@ -1,17 +1,24 @@
+import { esquemaCatalogo } from "../../../../packages/dominio/esquemas";
+import { etiquetaMision } from "../../../../packages/dominio/etiqueta";
+import { GestionEquipos } from "../../components/GestionEquipos";
 import { Pendiente } from "../../components/Pendiente";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
+import { API_NEXO } from "../../lib/config";
 
-// Equipos y asignaciones guardados en la API. Requiere sesión: conviértelo en un
-// componente cliente (o usa uno dentro) que lea el token con useSesion().
-export default function MisEquipos() {
+// Equipos y asignaciones guardados en la API. El servidor carga las misiones (públicas)
+// y el componente cliente usa el token para las operaciones privadas.
+export default async function MisEquipos() {
+  const { misiones } = esquemaCatalogo.parse(await cargarCatalogoServidor(API_NEXO));
   return (
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>
       <h1>Mis equipos</h1>
-      <Pendiente pasos={[18, 21, 26]} titulo="Equipos y asignaciones">
-        Sin sesión, enlaza a /ingresar. Con sesión, consulta listarEquipos y listarAsignaciones
-        (paso 18) y valida cada equipo (paso 21). Permite editar el nombre o los integrantes con
-        PATCH o PUT y eliminar con DELETE: un 204 termina sin leer JSON y un 409 pide eliminar
-        primero sus asignaciones. Después de cada cambio vuelve a consultar la API.
+      <GestionEquipos
+        misiones={misiones.map((m) => ({ id: m.id, nombre: etiquetaMision(m).nombre }))}
+      />
+      <Pendiente pasos={[21, 26]} titulo="Validación y caché">
+        Valida cada equipo con interpretarEquipo (paso 21) y revisa la caché de las consultas (paso
+        26).
       </Pendiente>
     </main>
   );
