@@ -408,10 +408,36 @@ Commit `b68222f`.
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `cargarCatalogoServidor(api)` (GET `{api}/catalogo` con `cache: "no-store"`, barra final normalizada, `Error` con status numérico si falla HTTP y propagación del error de red); invocarla en `app/catalogo/page.tsx` como componente de servidor, pasar los héroes a un componente cliente que filtra, y añadir `loading.tsx` y `error.tsx`.
+
+**Dónde:**
+
+- `apps/web/lib/catalogoServidor.ts` → `cargarCatalogoServidor(api)`: quita las barras finales con `replace(/\/+$/, "")`, llama a `fetch(base + "/catalogo", { cache: "no-store" })`, lanza `Object.assign(new Error(...), { status })` si `!respuesta.ok` y devuelve `respuesta.json()`.
+- `apps/web/app/catalogo/page.tsx` → componente de servidor asíncrono: valida el resultado con `esquemaCatalogo` y pasa `heroes` a `FiltrosCatalogo`.
+- `apps/web/components/FiltrosCatalogo.tsx` → componente cliente (`"use client"`): filtra con `filtrarHeroes` y por rol, escribe los filtros en la URL con `serializarFiltros` y `router.replace`, y los lee al abrir con `useSearchParams`.
+- `apps/web/app/catalogo/loading.tsx` y `apps/web/app/catalogo/error.tsx` (cliente, con Reintentar).
+- `apps/web/app/page.tsx` → la portada carga las misiones en el servidor dentro de un `<Suspense>` y enlaza cada una a `/formacion/[id]`.
+- `tests/catalogoServidor.test.ts` → 4 pruebas con `fetch` simulado: URL y `no-store`, barra final, error HTTP con `status` y error de red.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (usa la URL recibida y no-store, devuelve los datos sin fijarlos como constantes, propaga HTTP y red).
+- `npm test` → 18 de 18 en verde; `lint`, `format:check`, `typecheck` y `build` sin errores en la raíz, y `lint` y `build` en `apps/web`.
+- Con `npm run build` y `npm start`, el código fuente de `/catalogo` (Ctrl+U) ya contiene los héroes: el HTML se genera en el servidor (captura `docs/capturas/paso16-renderEnServidor.jpg`).
+- Al escribir en «Buscar héroe» la lista se filtra en el navegador y la URL guarda el filtro (capturas `docs/capturas/paso16-busqueda.jpg` y `docs/capturas/paso16-busquedaenCatalogo.jpg`); al abrir esa URL, el HTML del servidor ya llega filtrado (captura `docs/capturas/paso16-busquedaEnRenderServidor.jpg`).
+- La portada muestra las 7 misiones con enlace a su formación (captura `docs/capturas/paso16-misionesAlinicio.jpg`).
+
+**Decisión propia:**
+
+- Separé servidor y cliente: la carga de datos (que necesita la red y no cambia al filtrar) va en el componente de servidor, y solo lo interactivo (estado de los filtros) va en el componente cliente. Así el HTML inicial ya trae los héroes y el filtro no vuelve a pedir nada a la API.
+- Uso `no-store` porque el catálogo de la API puede cambiar y quiero datos frescos en cada petición; el coste es una petición por visita, que se podrá reducir con la caché del paso 25.
+- Añado la propiedad `status` al `Error` en lugar de crear una clase propia: quien lo captura puede distinguir un 404 de un 503 sin analizar el texto del mensaje.
+- En la portada uso `<Suspense>` en vez de un `app/loading.tsx`: un `loading.tsx` en la raíz envolvería también `/heroes/[id]` y volvería a convertir su 404 en un 200, como me pasó en el paso 15.
+- Reutilizo en `apps/web` las funciones de `packages/dominio` del laboratorio (`esquemaCatalogo`, `filtrarHeroes`, `serializarFiltros`, `etiquetaMision`).
+
+Commit `74f65f3`.
+
+---
 
 ## Módulo 5 · Servicios web
 
