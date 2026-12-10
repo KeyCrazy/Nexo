@@ -61,3 +61,38 @@ describe("packages/estilos/primitivos.css", () => {
     expect(raiz["--nexo-fuente-titulo"]).toBe('"Space Grotesk", system-ui, sans-serif');
   });
 });
+
+describe("packages/estilos/semanticos.css", () => {
+  const reglas = leerCss("packages/estilos/semanticos.css");
+  const raiz = reglas.find((r) => r.selector === ":root")?.declaraciones ?? {};
+  const formacion = reglas.find((r) => r.selector === ".tema-formacion")?.declaraciones ?? {};
+  const primitivos = leerCss("packages/estilos/primitivos.css")[0].declaraciones;
+
+  it("cada token semántico apunta con var() a un primitivo que existe", () => {
+    expect(Object.keys(raiz)).toHaveLength(18);
+    for (const [nombre, valor] of Object.entries(raiz)) {
+      const destino = /^var\((--nexo-[\w-]+)\)$/.exec(valor)?.[1];
+      expect(destino, nombre).toBeDefined();
+      expect(primitivos[destino!], `${nombre} → ${destino}`).toBeDefined();
+    }
+    expect(raiz["--color-fondo"]).toBe("var(--nexo-tinta-900)");
+    expect(raiz["--color-texto"]).toBe("var(--nexo-niebla-50)");
+    expect(raiz["--color-borde-fuerte"]).toBe("var(--nexo-salvia-400)");
+    expect(raiz["--color-acento"]).toBe("var(--nexo-lima-300)");
+  });
+
+  it("el tema de formación solo cambia acento, hover y foco a dorado", () => {
+    expect(formacion).toEqual({
+      "--color-acento": "var(--nexo-oro-300)",
+      "--color-acento-hover": "var(--nexo-oro-200)",
+      "--color-foco": "var(--nexo-oro-200)",
+    });
+  });
+
+  it("no escribe colores a mano", () => {
+    const valores = reglas.flatMap((r) => Object.values(r.declaraciones));
+    for (const valor of valores) {
+      expect(valor).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i);
+    }
+  });
+});

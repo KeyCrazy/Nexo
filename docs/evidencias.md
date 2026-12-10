@@ -354,6 +354,8 @@ Commit `60102d5`.
 
 Commit `8edc51b`.
 
+**Tokens primitivos y semánticos (paso 31):** los componentes no usan colores ni primitivos, solo tokens semánticos como `var(--color-acento)`. `packages/estilos/semanticos.css` define en `:root` que el acento es `var(--nexo-lima-300)`, y la clase `.tema-formacion` redefine solo `--color-acento`, `--color-acento-hover` y `--color-foco` con los dorados `--nexo-oro-300` y `--nexo-oro-200`. Como las variables CSS se heredan, todo lo que está dentro de `<main className="pagina tema-formacion">` (en `/formacion/[id]`) pasa a dorado sin una sola regla nueva en los componentes: el mismo botón y la misma tarjeta sirven para los dos temas. Si los componentes escribieran `#c9ee85` o `var(--nexo-lima-300)`, el tema dorado obligaría a duplicar cada regla con un selector `.tema-formacion …`; separando primitivos (qué colores existen) y semánticos (para qué se usa cada uno), un cambio de marca o de tema se hace en un solo lugar.
+
 ---
 
 ## Módulo 3 · Tooling y flujo de desarrollo
@@ -943,3 +945,30 @@ Commit: el de este paso (`feat: revisarEntrega…`).
 **Pendiente:** tokens semánticos (paso 31), escalas (32), estilos base (33) y conectar los tokens a `apps/web` (35).
 
 Commit `f79901a`.
+
+---
+
+## Diseño · Tokens semánticos
+
+**Requisito:** completar `packages/estilos/semanticos.css` con tokens que nombran el uso (fondo, superficie, borde, texto, acento, foco, peligro, fuentes), cada uno como `var()` hacia su primitivo, sin colores escritos a mano; y un tema `.tema-formacion` que cambia solo acento, hover y foco a dorado.
+
+**Dónde:**
+
+- `packages/estilos/semanticos.css` → `:root` con 18 tokens semánticos (`--color-fondo: var(--nexo-tinta-900)`, `--color-acento: var(--nexo-lima-300)`, `--fuente-texto: var(--nexo-fuente-texto)`…) y `.tema-formacion` con `--color-acento: var(--nexo-oro-300)`, `--color-acento-hover` y `--color-foco: var(--nexo-oro-200)`.
+- `apps/web/app/formacion/[id]/page.tsx` → el `<main>` ya lleva la clase `tema-formacion`; el cambio se verá al conectar los tokens en el paso 35.
+- `tests/estilos.test.ts` → 3 pruebas nuevas: cada semántico apunta a un primitivo que existe, el tema de formación cambia exactamente 3 variables y no hay colores literales.
+- Explicación de por qué separar primitivos y semánticos permite el tema dorado sin duplicar estilos: en «Módulo 4 · Componentes UI modernos».
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (cada token apunta a su primitivo; el tema cambia acento, hover y foco a dorado; sin colores a mano).
+- `npx vitest run tests/estilos.test.ts` → 6 de 6; el mapa de los 18 tokens comparado también con la tabla de la guía. Sin capturas en este paso.
+
+**Decisión propia:**
+
+- El tema solo redefine tres variables y hereda el resto de `:root`: cuantas menos variables cambie, menos puede romperse el contraste.
+- El test comprueba que cada `var()` apunta a un primitivo que existe, porque un nombre mal escrito en CSS no da error: la propiedad simplemente se queda sin valor.
+
+**Pendiente:** escalas (32), estilos base (33), contraste (34) y conectar los tokens a `apps/web` (35).
+
+Commit: el de este paso.
