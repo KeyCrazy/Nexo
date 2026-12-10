@@ -788,10 +788,34 @@ Commit `67cc572`.
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** workflow de GitHub Actions con eventos `push` y `pull_request` y un job `verificar` en `ubuntu-latest` que descarga el repositorio, instala Node (22 o superior) con `setup-node` y ejecuta en steps separados y en orden `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run` y `npm run build`, sin permitir continuar cuando uno falla; ejecutarlo en GitHub incluyendo `apps/web` y `labs/signals`, conservar una ejecución roja y una verde, y hacer que la integración dependa de los checks.
+
+**Dónde:**
+
+- `.github/workflows/ci.yml` → workflow «Calidad»: `permissions: contents: read` y `concurrency` (un push nuevo cancela la ejecución anterior de la misma rama).
+- Job `verificar` (raíz): `actions/checkout@v5`, `actions/setup-node@v5` con Node 24 y caché de npm; los cinco comandos en steps separados, sin `if` ni `continue-on-error`. Entre `npm ci` y `lint` instala `labs/signals` (`npm ci --prefix labs/signals`), porque `tests/presupuesto.test.ts` importa `@preact/signals-core`.
+- Job `web` (`apps/web`): instala las dependencias de producción de la raíz (`npm ci --omit=dev`), luego `npm ci`, `npm run lint` y `npm run build` (`next build`).
+- Job `signals` (`labs/signals`): `npm ci`, `npm run lint` (oxlint) y `npm run build` (`tsc -b && vite build`).
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (eventos y job requeridos; checkout y Node antes de instalar; cinco comandos en orden sin ignorar errores). Verificado también en local con el parser `yaml` y la misma prueba.
+- Ejecución roja intencional (commit `61e82b9`, una expectativa cambiada en `tests/normalizarIds.test.ts`): `verificar` falla en `npm test -- --run` y `npm run build` no llega a ejecutarse — https://github.com/KeyCrazy/Nexo/actions/runs/48493423283 (captura `docs/capturas/paso27-rojo.jpg`).
+- Ejecución verde (commit `44e05ef`): los 3 jobs en verde — https://github.com/KeyCrazy/Nexo/actions/runs/48494821576 (captura `docs/capturas/paso27-verde.jpg`).
+- La CI encontró un fallo real que en local no se veía: `next build` fallaba en el job `web` porque `packages/dominio/esquemas.ts` y `tipos.ts` importan `zod`, que desde esa carpeta solo se resuelve en el `node_modules` de la raíz. En local funcionaba porque la raíz ya estaba instalada; se corrigió instalando las dependencias de la raíz en ese job.
+
+**Decisión propia:**
+
+- Tres jobs en paralelo en vez de uno: cada proyecto tiene su propio `package-lock.json`, y así un fallo en `apps/web` se ve aislado de la raíz.
+- Versiones explícitas de las acciones (`@v5`) y Node 24, la misma versión que uso en local; v5 evita el aviso de acciones que corren sobre Node 20.
+- Permisos de solo lectura: la CI no necesita escribir en el repositorio.
+- El fallo intencional se deshizo con `git revert` en lugar de reescribir el historial, para que la ejecución roja siga enlazada a su commit.
+
+**Pendiente:** marcar `verificar`, `web` y `signals` como checks obligatorios en la protección de `main`, y conectar el despliegue a esos checks (paso 28).
+
+Commits `ca6c063`, `61e82b9`, `0bd8392` y `44e05ef`.
+
+---
 
 ## Módulo 6 · Despliegue en producción
 
