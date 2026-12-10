@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useSesion } from "../context/sesion";
 import {
   actualizarAsignacion,
@@ -45,33 +46,62 @@ const leerIds = (texto: string) =>
 // Equipos y asignaciones de la cuenta: listar, crear, ver, editar (PATCH/PUT) y eliminar.
 // Después de cada escritura vuelve a consultar las dos listas a la API.
 export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
-  const { sesion } = useSesion();
-  // Hasta el paso 19 no hay inicio de sesión: se puede pegar un token de Postman.
-  // Vive solo en memoria y nunca se guarda en el repositorio.
-  const [tokenManual, setTokenManual] = useState("");
-  const [borradorToken, setBorradorToken] = useState("");
-  const token = sesion?.token ?? tokenManual;
+  const { sesion, limpiarSesion } = useSesion();
 
+  if (!sesion) {
+    return (
+      <section aria-label="Sin sesión">
+        <p>
+          Necesitas una sesión para ver tus equipos. <Link href="/ingresar">Ingresar</Link>
+        </p>
+      </section>
+    );
+  }
+
+  // key={token}: al cambiar de cuenta el panel se monta de nuevo y no muestra
+  // por un instante los datos privados de la sesión anterior.
+  return (
+    <PanelPrivado
+      key={sesion.token}
+      token={sesion.token}
+      misiones={misiones}
+      alExpirar={limpiarSesion}
+    />
+  );
+}
+
+function PanelPrivado({
+  token,
+  misiones,
+  alExpirar,
+}: {
+  token: string;
+  misiones: MisionCorta[];
+  alExpirar: () => void;
+}) {
   const [datos, setDatos] = useState<Datos>({ estado: "cargando" });
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [ocupado, setOcupado] = useState(false);
   const [detalle, setDetalle] = useState<string | null>(null);
+  const [idBuscado, setIdBuscado] = useState("");
 
   useEffect(() => {
-    if (!token) return;
     let vigente = true;
     Promise.all([listarEquipos(token), listarAsignaciones(token)])
       .then(([equipos, asignaciones]) => {
         if (vigente) setDatos({ estado: "listo", equipos, asignaciones });
       })
       .catch((error) => {
-        if (vigente) setDatos({ estado: "error", mensaje: describir(error) });
+        if (!vigente) return;
+        // Token revocado o vencido: se limpia la sesión y se vuelve a pedir el login.
+        if ((error as { status?: number }).status === 401) alExpirar();
+        else setDatos({ estado: "error", mensaje: describir(error) });
       });
     return () => {
       vigente = false;
     };
-  }, [token, version]);
+  }, [token, version, alExpirar]);
 
   function recargar() {
     setDatos({ estado: "cargando" });
@@ -86,7 +116,7 @@ export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
       setAviso({ tipo: "ok", texto: exito });
       recargar();
     } catch (error) {
-      setAviso({ tipo: "error", texto: describir(error) });
+      fallo(error);
     } finally {
       setOcupado(false);
     }
@@ -96,40 +126,16 @@ export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
     try {
       setDetalle(JSON.stringify(await accion()));
     } catch (error) {
-      setAviso({ tipo: "error", texto: describir(error) });
+      fallo(error);
     }
   }
 
-  function usarToken(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    setDatos({ estado: "cargando" });
-    setTokenManual(borradorToken.trim());
+  function fallo(error: unknown) {
+    if ((error as { status?: number }).status === 401) alExpirar();
+    else setAviso({ tipo: "error", texto: describir(error) });
   }
 
   const nombreMision = (id: number) => misiones.find((m) => m.id === id)?.nombre ?? "Misión " + id;
-
-  if (!token) {
-    return (
-      <section aria-label="Sin sesión">
-        <p>
-          Necesitas una sesión para ver tus equipos. <a href="/ingresar">Ingresar</a> (paso 19).
-        </p>
-        <form onSubmit={usarToken}>
-          <label>
-            Token de prueba (Postman, solo en memoria){" "}
-            <input
-              value={borradorToken}
-              onChange={(e) => setBorradorToken(e.target.value)}
-              required
-            />
-          </label>
-          <button type="submit" className="boton-primario">
-            Usar token
-          </button>
-        </form>
-      </section>
-    );
-  }
 
   return (
     <div className="gestion-equipos">
@@ -139,6 +145,29 @@ export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
           ejecutar(() => crearEquipo(token, { nombre, integrantes }), "Equipo creado")
         }
       />
+
+      {/* GET /equipos/{id} con cualquier ID: el de otra cuenta responde 404. */}
+      <form
+        aria-label="Buscar equipo por ID"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setDetalle(null);
+          setAviso(null);
+          ver(() => obtenerEquipo(token, Number(idBuscado)));
+        }}
+      >
+        <label>
+          Buscar equipo por ID{" "}
+          <input
+            type="number"
+            min={1}
+            value={idBuscado}
+            onChange={(e) => setIdBuscado(e.target.value)}
+            required
+          />
+        </label>{" "}
+        <button type="submit">Buscar</button>
+      </form>
 
       {aviso && (
         <p role={aviso.tipo === "error" ? "alert" : "status"}>
