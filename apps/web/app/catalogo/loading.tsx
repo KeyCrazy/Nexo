@@ -1,7 +1,7 @@
 export default function Cargando() {
   return (
     <main className="pagina">
-      <p role="status">Cargando…</p>
+      <p role="status">Cargando el catálogo…</p>
     </main>
   );
 }
