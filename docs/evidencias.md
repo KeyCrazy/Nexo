@@ -349,10 +349,30 @@ Commit `b2e6194`.
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `probarReducer(reducer)`, que devuelve `true` si el reducer recibido cumple las reglas del equipo (añadir, retirar, vaciar, sin duplicados, máximo cuatro, sin mutar el array original) y `false` si falla o lanza; llevar los casos a Vitest contra el `equipoReducer` del paso 10 y comprobar que distinguen una implementación correcta de versiones con errores.
+
+**Dónde:**
+
+- `tests/equipo.contrato.ts` → `probarReducer(reducer)`: siete casos con la función auxiliar `cumple`, que guarda una copia del estado (`[...estado]`) antes de llamar al reducer y comprueba tanto el resultado como que el original no cambió; un `try/catch` devuelve `false` si el reducer lanza. Solo llama al parámetro `reducer`, no implementa otro.
+- `tests/equipo.test.ts` → ejecuta `probarReducer` con el `equipoReducer` real (espera `true`) y con seis versiones defectuosas (espera `false`): admite duplicados, no tiene límite de cuatro, muta el estado con `push`, retira mal, no vacía y lanza un error.
+- `package.json` → dependencias de pruebas de la guía: `@testing-library/react`, `@testing-library/jest-dom`, `jsdom` y `@playwright/test`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (acepta un reducer correcto, detecta duplicados y un quinto integrante, detecta mutación, retirada o vaciado defectuosos).
+- `npm test` → 14 de 14 en verde: 7 de `dominio.test.ts` y 7 de `equipo.test.ts` (captura `docs/capturas/paso14-14pruebas.jpg`).
+- `npm run lint`, `npm run format:check`, `npm run typecheck` y `npm run build` sin errores.
+
+**Decisión propia:**
+
+- La mutación se detecta comparando con una copia guardada antes de la llamada, no solo mirando el resultado: un reducer que hace `push` y devuelve el mismo array da el resultado «correcto», pero cambia el estado anterior.
+- Incluyo casos límite además de los pedidos: retirar un id que no existe debe dejar el equipo igual.
+- Para cada regla escribí una versión rota a propósito. Si una prueba no fallara con su versión rota, no estaría comprobando nada; así sé que cada caso de `probarReducer` sirve.
+- `probarReducer` recibe acciones genéricas (`{ tipo: string; id?: number }`) y mi reducer tiene acciones tipadas (`Accion`); en el test lo adapto con una función envoltorio en vez de cambiar el tipo del reducer de la app.
+
+Commit `f12fa97`.
+
+---
 
 ## Módulo 4 · Meta-frameworks
 
