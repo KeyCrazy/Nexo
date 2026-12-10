@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
@@ -20,7 +21,7 @@ type EstadoGuardado =
 // Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
 export function PanelEquipo({ misionId }: Props) {
   const { ids, despachar } = useEquipo();
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");
   const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "inicial" });
 
@@ -29,10 +30,13 @@ export function PanelEquipo({ misionId }: Props) {
     setGuardado({ estado: "guardando" });
     try {
       // Sin sesión se envía un token vacío: la API responde 401 y se muestra el error.
+      // Tras guardar, la lista actualizada se consulta en /equipos.
       const equipo = await crearEquipo(sesion?.token ?? "", { nombre, integrantes: ids });
       setGuardado({ estado: "creado", equipo });
     } catch (error) {
       const status = (error as { status?: number }).status;
+      // Con sesión, un 401 significa token revocado o vencido: se vuelve al login.
+      if (status === 401 && sesion) limpiarSesion();
       const mensaje = error instanceof Error ? error.message : String(error);
       setGuardado({ estado: "error", mensaje: status ? status + " · " + mensaje : mensaje });
     }
@@ -63,7 +67,11 @@ export function PanelEquipo({ misionId }: Props) {
           {guardado.estado === "guardando" ? "Guardando…" : "Guardar equipo"}
         </button>
       </form>
-      {!sesion && <p>Sin sesión: la API responderá 401 hasta el paso 19.</p>}
+      {!sesion && (
+        <p>
+          Para guardar el equipo necesitas una sesión. <Link href="/ingresar">Ingresar</Link>
+        </p>
+      )}
       {guardado.estado === "error" && (
         <p role="alert">
           {guardado.mensaje}. Corrige el problema y pulsa «Guardar equipo» para reintentar.
