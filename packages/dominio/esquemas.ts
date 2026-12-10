@@ -5,14 +5,19 @@ export const esquemaHeroe = z.object({
   nombre: z.string(),
   rol: z.string(),
   coste: z.number(),
-  fuerza: z.number(),      //
-  inteligencia: z.number(),// estadisticas
-  velocidad: z.number(),   //
-  arte: z.object({ //foto
-    retrato: z.string(),
-    columna: z.number(), fila: z.number(),
-    columnas: z.number(), filas: z.number(),
-  }).optional(),
+  fuerza: z.number(), //
+  inteligencia: z.number(), // estadisticas
+  velocidad: z.number(), //
+  arte: z
+    .object({
+      //foto
+      retrato: z.string(),
+      columna: z.number(),
+      fila: z.number(),
+      columnas: z.number(),
+      filas: z.number(),
+    })
+    .optional(),
 });
 export const esquemaMision = z.object({
   id: z.number(),
