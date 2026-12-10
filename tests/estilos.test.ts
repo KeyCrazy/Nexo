@@ -96,3 +96,41 @@ describe("packages/estilos/semanticos.css", () => {
     }
   });
 });
+
+describe("packages/estilos/escalas.css", () => {
+  const reglas = leerCss("packages/estilos/escalas.css");
+  const raiz = reglas[0]?.declaraciones ?? {};
+  const rem = (valor: string) => Number(/^([\d.]+)rem$/.exec(valor)?.[1]) * 16;
+
+  it("solo declara variables en :root", () => {
+    expect(reglas.map((r) => r.selector)).toEqual([":root"]);
+    expect(Object.keys(raiz)).toHaveLength(31);
+  });
+
+  it("texto y espacios van en rem, con la conversión px / 16 correcta", () => {
+    const escalas = Object.entries(raiz).filter(([k]) => /^--(texto|espacio)-/.test(k));
+    for (const [nombre, valor] of escalas) expect(valor, nombre).not.toMatch(/px/);
+    expect(rem(raiz["--texto-xs"])).toBe(11);
+    expect(rem(raiz["--texto-sm"])).toBe(13);
+    expect(rem(raiz["--texto-lg"])).toBe(24);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => rem(raiz[`--espacio-${n}`]))).toEqual([
+      4, 8, 12, 16, 24, 32, 48, 64, 80,
+    ]);
+  });
+
+  it("los títulos son fluidos con clamp(mínimo, preferido, máximo)", () => {
+    expect(raiz["--texto-titulo"]).toBe("clamp(1.875rem, 3vw, 2.625rem)");
+    expect(raiz["--texto-display"]).toBe("clamp(3.25rem, 6vw, 5.25rem)");
+  });
+
+  it("radios, sombras, ancho y movimiento", () => {
+    expect(raiz).toMatchObject({
+      "--radio-md": "8px",
+      "--radio-pildora": "999px",
+      "--sombra-elevada": "0 12px 28px #0004",
+      "--ancho-maximo": "1440px",
+      "--duracion-rapida": "180ms",
+      "--curva-nexo": "cubic-bezier(0.22, 1, 0.36, 1)",
+    });
+  });
+});
