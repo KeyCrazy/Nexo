@@ -590,10 +590,36 @@ Commit `5c1780d`.
 
 ## Módulo 5 · APIs type-safe
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `esEquipo(valor)`, que valida en tiempo de ejecución `id` y `usuarioId` enteros positivos, `nombre` string, `integrantes` array de enteros positivos, `coste` y `potencia` números finitos no negativos y `roles` array de strings, e `interpretarEquipo(valor)`, que devuelve `{ok:true, equipo}` o `{ok:false, error:"Respuesta inválida"}` sin convertir datos inválidos con `as`; usarlo sobre el JSON de `crearEquipo` antes de renderizar y distinguir el fallo de formato de un rechazo HTTP o de red.
+
+**Dónde:**
+
+- `apps/web/lib/respuestaEquipo.ts` → tipo `Equipo` completo, `esEquipo` como type guard (`valor is Equipo`) e `interpretarEquipo` con resultado discriminado `ResultadoEquipo`.
+- `apps/web/lib/equipos.ts` → `comoEquipo` pasa el JSON de `crearEquipo`, `obtenerEquipo`, `reemplazarEquipo` y `actualizarEquipo` por `interpretarEquipo`; si `ok` es false lanza `ErrorFormato`. `listarEquipos` valida cada elemento con el mismo `esEquipo`.
+- `apps/web/lib/http.ts` → clases `ErrorHttp` (con `status`), `ErrorRed` y `ErrorFormato`, y `describirError`, que explica cada fallo de forma distinta; `http.ts` reexporta `Equipo` y `esEquipo` desde `respuestaEquipo.ts`, para que haya una sola definición.
+- `PanelEquipo.tsx`, `GestionEquipos.tsx` y los formularios (`mensajeServidor`) muestran el error con `describirError`.
+- `tests/respuestaEquipo.test.ts` → 20 pruebas: equipo válido conservado, 14 valores inválidos (null, `{}`, id 0 o como texto, usuarioId texto o decimal, nombre numérico, integrantes texto o negativos, coste NaN o Infinity, potencia negativa, roles numéricos o ausentes), coste y potencia 0 válidos, y `crearEquipo` con `id:"83"` → `ErrorFormato`, 401 → `ErrorHttp` y red → `ErrorRed`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (valida todos los campos y números finitos; rechaza null, campos ausentes y tipos alterados; el resultado discriminado conserva el equipo).
+- `npm test` → 88 de 88 en verde; `npm run typecheck` sin errores; `lint` y `format:check` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- En `/formacion/1`, con sesión, «Guardar equipo» muestra el equipo creado después de validarlo con `interpretarEquipo` (captura `docs/capturas/paso21-equipoValidado.jpg`).
+- Sin conexión, crear un equipo muestra «No se pudo conectar con la API. Revisa tu conexión y reintenta», distinto de un error HTTP con status o de un formato inesperado (captura `docs/capturas/paso21-errorRed.jpg`).
+- El fallo de formato no se puede provocar con la API real; se comprueba con `fetch` simulado en las pruebas.
+
+**Decisión propia:**
+
+- Uso un type guard propio en lugar de Zod para la respuesta: la regla es corta, no añade dependencias al servicio y TypeScript estrecha el tipo en `interpretarEquipo` sin `as`.
+- La validación se hace en la capa de servicios y no en cada componente: así ningún componente puede renderizar un equipo sin validar, aunque se olvide de llamar a `interpretarEquipo`.
+- Tres clases de error en lugar de mirar solo si existe `status`: un fallo de red y uno de formato no tienen status y la interfaz debe explicarlos distinto (uno se arregla reintentando, el otro no).
+- `Equipo` se define una sola vez, en `respuestaEquipo.ts`, y el resto del código lo importa desde ahí.
+
+**Pendiente:** asignar el equipo a la misión por GraphQL (paso 22).
+
+Commit `39572af`.
+
+---
 
 ## Módulo 5 · GraphQL
 
