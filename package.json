@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "wasm": "wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm",
-    "verificar": "node scripts/verificar.ts"
+    "verificar": "node scripts/verificar.ts",
+    "entrega": "node scripts/entrega.ts"
   },
   "dependencies": {
     "react": "18.3.1",
