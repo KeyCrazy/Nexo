@@ -14,7 +14,7 @@ function leerCss(ruta: string): Regla[] {
 
 function leerCssTexto(css: string): Regla[] {
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, cuerpo]) => ({
-    selector: selector.trim(),
+    selector: selector.split(";").pop()!.trim(), // sin los @import previos
     declaraciones: Object.fromEntries(
       cuerpo
         .split(";")
@@ -194,5 +194,33 @@ describe("packages/estilos/base.css", () => {
       animation: "none !important",
       transition: "none !important",
     });
+  });
+});
+
+describe("apps/web/app/globals.css", () => {
+  const css = readFileSync(new URL("../apps/web/app/globals.css", import.meta.url), "utf8");
+  const raiz = leerCss("apps/web/app/globals.css").find((r) => r.selector === ":root");
+
+  it("importa los cuatro archivos compartidos en orden, antes de cualquier regla", () => {
+    const imports = [...css.matchAll(/@import "([^"]+)";/g)].map((m) => m[1]);
+    expect(imports).toEqual(
+      ["primitivos", "escalas", "semanticos", "base"].map(
+        (n) => `../../../packages/estilos/${n}.css`,
+      ),
+    );
+    expect(css.lastIndexOf("@import")).toBeLessThan(css.indexOf("{"));
+  });
+
+  it("las fuentes usan las variables de next/font con respaldo y no redefine colores", () => {
+    expect(raiz?.declaraciones["--nexo-fuente-texto"]).toBe(
+      "var(--fuente-dm-sans), system-ui, sans-serif",
+    );
+    expect(raiz?.declaraciones["--nexo-fuente-titulo"]).toBe(
+      "var(--fuente-space-grotesk), system-ui, sans-serif",
+    );
+    expect(Object.keys(raiz?.declaraciones ?? {}).some((k) => k.startsWith("--color-"))).toBe(
+      false,
+    );
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i);
   });
 });
