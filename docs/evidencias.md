@@ -623,10 +623,37 @@ Commit `39572af`.
 
 ## Módulo 5 · GraphQL
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `consultarMision(id)` y `asignarEquipo(token, input)`, que envían `POST /graphql` con `{query, variables}`. La consulta pide `mision(id: $id)` con `nombre`, `lugar { nombre }` y `heroes { id nombre rol }` y devuelve `data.mision`; la mutación `asignarEquipo(input: $input)` pide `id`, `equipoId` y `misionId`, incluye Bearer token y devuelve `data.asignarEquipo`. Si hay `errors`, aunque sea HTTP 200, se rechaza con su mensaje; también se rechazan el HTTP fallido y el fallo de red. Mostrar el detalle de la misión y conectar la mutación al botón Asignar.
+
+**Dónde:**
+
+- `apps/web/lib/consultas.ts` → `CONSULTA_MISION` (variable `$id: Int!`) y `MUTACION_ASIGNAR` (variable `$input: AsignarInput!`); `graphql(query, variables, token?)` envía la petición, rechaza con `ErrorGraphql` si llega `errors` (conservando `extensions.status`, por ejemplo 404 en una misión inexistente), con `ErrorHttp` si falla el HTTP, con `ErrorRed` sin conexión y con `ErrorFormato` si `data` no tiene la forma esperada; `consultarMision` y `asignarEquipo` validan y devuelven `data.mision` y `data.asignarEquipo`.
+- `apps/web/lib/http.ts` → clase `ErrorGraphql`; `describirError` la muestra como «status · GraphQL: mensaje».
+- `apps/web/components/BriefingMision.tsx` (en `/formacion/[id]`) → componente cliente que muestra nombre, lugar y héroes adecuados de la misión, con carga, error y «Reintentar».
+- `apps/web/components/AsignarMision.tsx` (dentro de `PanelEquipo`) → tras «Guardar equipo», «Asignar a esta misión» ejecuta la mutación y vuelve a consultar `listarAsignaciones` para mostrar la lista con la nueva asignación marcada; si falla muestra el error y «Reintentar asignación».
+- `tests/consultas.test.ts` → 11 pruebas: consulta con `$id` y los campos pedidos, sin Authorization; mutación con `input` y Bearer; `errors` con HTTP 200, HTTP 503 y fallo de red en las dos operaciones; status de `extensions`; forma inválida.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (la consulta se ejecuta contra un esquema de prueba; variables y autorización de la mutación; HTTP 200 con `errors` no se trata como éxito).
+- `npm test` → 99 de 99 en verde; `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- `/formacion/2` muestra «Rescate en las alturas», el lugar «Bosque Vertical» y los héroes adecuados consultados por GraphQL (captura `docs/capturas/paso22-briefing.jpg`).
+- Con sesión, guardar un equipo y pulsar «Asignar a esta misión» crea la asignación y muestra la lista actualizada con la nueva marcada (captura `docs/capturas/paso22-asignado.jpg`).
+- Contra la API real: una misión inexistente responde HTTP 200 con `errors` («Misión inexistente», `extensions.status` 404) y la mutación sin token responde HTTP 200 con `errors` («Inicia sesión», 401); las dos se muestran como error, no como éxito.
+
+**Decisión propia:**
+
+- La consulta pide solo los campos que se muestran: GraphQL devuelve exactamente eso, sin descargar presupuesto ni estadísticas que la pantalla no usa.
+- Uso variables (`$id`, `$input`) en vez de concatenar valores en el texto de la consulta: el servidor valida sus tipos y no hay riesgo de inyectar texto en la consulta.
+- `errors` se revisa antes que `response.ok`: GraphQL suele responder 200 aunque falle, así que mirar solo el código HTTP daría por buenas respuestas fallidas.
+- Conservo `extensions.status` para que un 401 de GraphQL lleve al login igual que un 401 de REST.
+- Después de asignar vuelvo a consultar la lista por REST: lo que se muestra es lo que la API confirmó.
+
+**Pendiente:** mostrar el briefing en un diálogo accesible (paso 12).
+
+Commit `059936a`.
+
+---
 
 ## Módulo 4 · Reactividad y signals
 
