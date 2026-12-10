@@ -757,10 +757,34 @@ Commit `678059e`.
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `normalizarIds(valor)`: si no es array devuelve `[]`, conserva solo enteros positivos, elimina duplicados conservando el orden y no modifica la entrada; analizar la propuesta de IA `valor.map(Number).filter(Boolean)`, identificar qué requisitos incumple y corregirla; usar la función para validar una selección importada y registrar en `docs/ia.md` el fragmento, los fallos, la corrección, las pruebas y los demás usos de IA.
+
+**Dónde:**
+
+- `packages/dominio/normalizarIds.ts` → `normalizarIds(valor)`: `Array.isArray` primero; `typeof === "number"` + `Number.isInteger` + `> 0` sin convertir nada; `Set` para deduplicar conservando la primera aparición; devuelve un array nuevo.
+- `packages/dominio/normalizarIds.ts` → `importarSeleccion(texto)`: un JSON roto o algo que no sea array es un error visible; si es válido devuelve los IDs y cuántos se descartaron.
+- `apps/web/components/ImportarSeleccion.tsx` (dentro de `PanelEquipo`, en `/formacion/[id]`) → campo «Importar selección (JSON)»: sustituye el equipo por los IDs válidos (máximo 4) e informa de los descartados.
+- `docs/ia.md` → fragmento propuesto, tabla de fallos, corrección, decisiones, pruebas y otros usos de IA en el proyecto.
+- `tests/normalizarIds.test.ts` → 10 pruebas, incluida una que demuestra que la propuesta de IA devuelve `[2, 2, -3, 1.5, 1, 2, 9]` y lanza con `null`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (no convierte strings ni booleanos; descarta cero, negativos, decimales y `NaN`; elimina duplicados sin mutar) (captura `docs/capturas/paso26-editor.jpg`).
+- `npm test` → 133 de 133 en verde; `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- En `/formacion/1`, importar `[2,"2",0,-3,1.5,true,2,9]` deja el equipo con los héroes 2 y 9 y muestra «Importados 2 héroes · 6 descartados…» (captura `docs/capturas/paso26-importar.jpg`).
+- Importar `[1, 2` muestra «El texto no es JSON válido» y no cambia el equipo (captura `docs/capturas/paso26-error.jpg`).
+
+**Decisión propia:**
+
+- No convierto `"2"` a `2`: aceptar texto como ID ocultaría datos mal formados y cambiaría el contrato.
+- La función limpia la importación, pero no oculta errores: el JSON roto se muestra como error, se cuentan los descartados y el equipo se sigue validando con `equipoSchema` al guardar; un ID inexistente lo rechaza la API.
+- La IA se usa como borrador: cada propuesta se acepta solo con una prueba que la respalde (registrado en `docs/ia.md`).
+
+**Pendiente:** ninguno en este paso.
+
+Commit `67cc572`.
+
+---
 
 ## Módulo 6 · CI/CD y DevOps
 
