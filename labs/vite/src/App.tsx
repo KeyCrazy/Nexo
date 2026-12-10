@@ -49,7 +49,7 @@ function Central() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>Mi central</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
@@ -80,7 +80,7 @@ function Central() {
           <p>
             <small>Consulta: ?{serializarFiltros(busqueda, rol)}</small>
           </p>
-          <section>
+          <section className="superficie equipo">
             <h2>Mi equipo ({equipo.length})</h2>
             <ul>
               {equipo.map((h) => (
@@ -121,7 +121,11 @@ function Central() {
             </p>
             {creditos > mision.presupuesto && <p role="alert">Presupuesto superado</p>}
             {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}
-            <button onClick={() => dispatch({ tipo: "vaciar" })} disabled={equipo.length === 0}>
+            <button
+              className="boton-primario"
+              onClick={() => dispatch({ tipo: "vaciar" })}
+              disabled={equipo.length === 0}
+            >
               Vaciar equipo
             </button>
             <hr />

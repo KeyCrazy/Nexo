@@ -9,6 +9,10 @@ function leerCss(ruta: string): Regla[] {
     /\/\*[\s\S]*?\*\//g,
     "",
   );
+  return leerCssTexto(css);
+}
+
+function leerCssTexto(css: string): Regla[] {
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, cuerpo]) => ({
     selector: selector.trim(),
     declaraciones: Object.fromEntries(
@@ -131,6 +135,64 @@ describe("packages/estilos/escalas.css", () => {
       "--ancho-maximo": "1440px",
       "--duracion-rapida": "180ms",
       "--curva-nexo": "cubic-bezier(0.22, 1, 0.36, 1)",
+    });
+  });
+});
+
+describe("packages/estilos/base.css", () => {
+  const css = readFileSync(
+    new URL("../packages/estilos/base.css", import.meta.url),
+    "utf8",
+  ).replace(/\/\*[\s\S]*?\*\//g, "");
+  const media = "@media (prefers-reduced-motion: reduce)";
+  const inicioMedia = css.indexOf(media);
+  // Reglas fuera del @media (leerCss no anida, así que se separa a mano).
+  const fuera = leerCssTexto(css.slice(0, inicioMedia));
+  const dentro = leerCssTexto(css.slice(inicioMedia + media.length).replace(/^\s*\{/, ""));
+  const regla = (selector: string) =>
+    fuera.find((r) => r.selector.split(/\s*,\s*/).includes(selector))?.declaraciones ?? {};
+
+  it("body, títulos y foco usan tokens", () => {
+    expect(regla("body")).toEqual({
+      margin: "0",
+      background: "var(--color-fondo)",
+      color: "var(--color-texto)",
+      "font-family": "var(--fuente-texto)",
+      "font-size": "var(--texto-base)",
+      "line-height": "var(--altura-linea)",
+    });
+    expect(regla("h2")).toMatchObject({
+      "font-family": "var(--fuente-titulo)",
+      "font-weight": "500",
+    });
+    expect(regla(":focus-visible")).toEqual({
+      outline: "2px solid var(--color-foco)",
+      "outline-offset": "var(--espacio-1)",
+    });
+  });
+
+  it("botón primario con acento, hover y transición con tokens", () => {
+    expect(regla(".boton-primario")).toMatchObject({
+      background: "var(--color-acento)",
+      color: "var(--color-sobre-acento)",
+      "border-radius": "var(--radio-md)",
+    });
+    expect(regla(".boton-primario").transition).toContain("var(--duracion-rapida)");
+    expect(regla(".boton-primario:hover").background).toBe("var(--color-acento-hover)");
+  });
+
+  it("ningún color ni tamaño de letra escrito a mano", () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i);
+    for (const { declaraciones } of fuera) {
+      if (declaraciones["font-size"]) expect(declaraciones["font-size"]).toMatch(/^var\(--texto-/);
+    }
+  });
+
+  it("con movimiento reducido no hay animaciones ni transiciones", () => {
+    expect(dentro[0]?.selector.replace(/\s+/g, " ")).toBe("*, *::before, *::after");
+    expect(dentro[0]?.declaraciones).toEqual({
+      animation: "none !important",
+      transition: "none !important",
     });
   });
 });
