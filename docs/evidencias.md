@@ -689,10 +689,37 @@ Commit `8e34d41`.
 
 ## Módulo 6 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** escribir un módulo WAT que exporte `media` con tres parámetros `f64` y devuelva `(fuerza + inteligencia + velocidad) / 3` como `f64`, sin redondear; compilarlo a `labs/vite/public/potencia.wasm` con `wat2wasm`, cargarlo con `WebAssembly.instantiateStreaming` y usarlo al calcular la potencia, con fallback en JavaScript, redondeando después de sumar las medias y comprobando la carga fallida.
+
+**Dónde:**
+
+- `wasm/potencia.wat` → `(func $media (export "media") (param f64 f64 f64) (result f64))` con `local.get`, `f64.add`, `f64.const 3` y `f64.div`.
+- `labs/vite/public/potencia.wasm` → binario de 57 bytes compilado con `npx wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm` (`wabt` como dependencia de desarrollo; script `npm run wasm`).
+- `labs/vite/src/potenciaWasm.ts` → `cargarMotorPotencia(url)`: `fetch` + `WebAssembly.instantiateStreaming`; si la respuesta no es correcta, el binario no compila, falta el export `media` o no hay red, devuelve `{ origen: "js", media: mediaJs, motivo }`. `calcularPotencia(equipo, media)` suma las medias y redondea una sola vez al final.
+- `labs/vite/src/useMotorPotencia.ts` → carga el motor al montar; mientras tanto calcula con JavaScript. Con `?wasm=roto` pide `/no-existe.wasm` para probar el fallback.
+- `labs/vite/src/App.tsx` → la potencia del equipo usa `calcularPotencia(equipo, motor.media)` y muestra qué motor se usó.
+- `tests/potencia.test.ts` → 12 pruebas: los cuatro casos de la guía contra el `.wasm` real, igualdad con `mediaJs`, redondeo al final (60,67 + 60,67 → 121, no 122), igualdad con `resumirEquipo`, equipo vacío, carga con `instantiateStreaming` y fallback con 404, binario inválido y sin red.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (el WAT compila y exporta `media`; media de enteros, cero y decimales; no redondea prematuramente).
+- `npm test` → 116 de 116 en verde; `lint`, `format:check`, `typecheck` y `build` sin errores.
+- En el laboratorio, con héroes reclutados, la potencia se calcula con «WebAssembly (potencia.wasm)» (captura `docs/capturas/paso24-wasm.jpg`).
+- Con `?wasm=roto` la potencia es la misma y se indica «JavaScript (fallback: …)» (captura `docs/capturas/paso24-fallback.jpg`).
+- En la pestaña Network, `potencia.wasm` se descarga con tipo `application/wasm`, necesario para `instantiateStreaming` (captura `docs/capturas/paso24-network.jpg`).
+
+**Decisión propia:**
+
+- El redondeo queda fuera del WAT: `media` devuelve el valor exacto y `calcularPotencia` redondea una sola vez tras sumar, igual que `resumirEquipo`; redondear cada media sumaría errores (122 en vez de 121 en el ejemplo).
+- `instantiateStreaming` compila mientras descarga, pero exige `Content-Type: application/wasm`; si el servidor devuelve otra cosa (por ejemplo, el HTML de la app para una ruta inexistente), falla y entra el fallback en lugar de romper la pantalla.
+- Mientras el `.wasm` carga se calcula con JavaScript: la potencia nunca aparece vacía y, como las dos implementaciones dan el mismo número, no hay saltos al terminar la carga.
+- Para un cálculo tan pequeño WebAssembly no es más rápido que JavaScript; el laboratorio sirve para practicar compilación, carga y fallback, no como optimización.
+
+**Pendiente:** nada en este paso.
+
+Commit `8e0149d`.
+
+---
 
 ## Módulo 6 · Performance web
 

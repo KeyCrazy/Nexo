@@ -9,6 +9,8 @@ import { useCatalogo } from "./useCatalogo";
 import { EquipoProvider, useEquipo } from "./EquipoContext";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { EstadoCatalogo } from "./EstadoCatalogo";
+import { calcularPotencia } from "./potenciaWasm";
+import { useMotorPotencia } from "./useMotorPotencia";
 
 const URL_CATALOGO =
   (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") +
@@ -18,6 +20,7 @@ function Central() {
   const { carga, recargar } = useCatalogo(URL_CATALOGO);
   const [misionId, setMisionId] = useState<number | null>(null);
   const { ids, dispatch } = useEquipo();
+  const motor = useMotorPotencia();
   const [busqueda, setBusqueda] = useState(
     () => new URLSearchParams(window.location.search).get("nombre") ?? "",
   );
@@ -41,6 +44,8 @@ function Central() {
   const mision = etiquetaMision(misiones.find((m) => m.id === misionId));
   const creditos = sumarCreditos(...equipo.map((h) => h.coste));
   const resumen = resumirEquipo(equipo);
+  // La potencia se calcula con la media de WebAssembly (o con el fallback en JS).
+  const potencia = calcularPotencia(equipo, motor.media);
   return (
     <main>
       <header>
@@ -102,7 +107,17 @@ function Central() {
             </label>
             <p>
               Misión: {mision.nombre} · Créditos: {creditos} / {mision.presupuesto} · Potencia:{" "}
-              {resumen.potencia} · Roles: {resumen.roles.join(", ")}
+              {potencia} · Roles: {resumen.roles.join(", ")}
+            </p>
+            <p>
+              <small>
+                Motor de potencia:{" "}
+                {motor.origen === "wasm"
+                  ? "WebAssembly (potencia.wasm)"
+                  : motor.origen === "js"
+                    ? "JavaScript (fallback: " + motor.motivo + ")"
+                    : "cargando WebAssembly… (calculando con JavaScript)"}
+              </small>
             </p>
             {creditos > mision.presupuesto && <p role="alert">Presupuesto superado</p>}
             {equipo.length >= 4 && <p role="status">Equipo completo (4/4)</p>}
