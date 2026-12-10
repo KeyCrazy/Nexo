@@ -1,79 +1,82 @@
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: #0c181a;
-  color: #eef5ec;
-  font: 16px/1.6 system-ui;
-}
+/* Layout propio del laboratorio. Colores, fuentes, foco, botón primario y superficies
+   vienen de packages/estilos; aquí solo se colocan las piezas, siempre con tokens. */
 main {
-  max-width: 1100px;
+  max-width: var(--ancho-maximo);
   margin: auto;
-  padding: 40px 24px;
+  padding: var(--espacio-6) var(--margen-pagina);
 }
+
 header {
-  padding: 40px 0 60px;
-  border-bottom: 1px solid #415755;
+  padding: var(--espacio-6) 0 var(--espacio-8);
+  border-bottom: 1px solid var(--color-borde);
 }
-header > p:first-child {
-  color: #c9ee85;
-  letter-spacing: 0.15em;
-  font-size: 12px;
-}
+
 h1 {
-  font-size: clamp(48px, 10vw, 90px);
-  line-height: 1;
-  margin: 24px 0;
+  margin: var(--espacio-5) 0;
 }
+
 h2 {
-  margin-top: 40px;
+  margin-top: var(--espacio-6);
 }
+
+small {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.equipo {
+  margin: var(--espacio-5) 0;
+  padding: var(--espacio-5);
+}
+
+.equipo h2 {
+  margin-top: 0;
+}
+
 .catalogo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
+  gap: var(--espacio-5);
 }
-article {
-  background: #172c2e;
-  border-radius: 12px;
+
+.tarjeta {
   overflow: hidden;
-  transition: transform 0.2s;
+  padding-bottom: var(--espacio-5);
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo);
 }
-article:hover {
+
+.tarjeta:hover {
   transform: translateY(-4px);
+  box-shadow: var(--sombra-elevada);
 }
+
+.tarjeta > :not(.retrato) {
+  margin-inline: var(--espacio-5);
+}
+
+.tarjeta h2 {
+  font-size: var(--texto-lg);
+  margin-block: var(--espacio-4) var(--espacio-2);
+}
+
 .retrato {
   aspect-ratio: 1;
   background-repeat: no-repeat;
-}
-.ficha {
-  padding: 20px;
-}
-h3 {
-  font-size: 25px;
-  margin: 8px 0;
-}
-small {
-  color: #c9ee85;
-}
-button {
-  padding: 12px 20px;
-  background: #c9ee85;
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-  cursor: pointer;
-}
-button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 4px;
-}
-@media (prefers-reduced-motion: reduce) {
-  article {
-    transition: none;
-  }
-  article:hover {
-    transform: none;
-  }
 }

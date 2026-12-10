@@ -999,3 +999,34 @@ Commit: el de este paso.
 **Pendiente:** estilos base (33), contraste (34) y conectar los tokens a `apps/web` (35).
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Estilos base
+
+**Requisito:** completar `packages/estilos/base.css` solo con `var()`: `body`, títulos, foco visible, `.kicker`, `.boton-primario` (con `:hover`), `.superficie` y el bloque de movimiento reducido; importar en el laboratorio Vite los cuatro archivos en orden (primitivos, escalas, semánticos y base), borrar los colores y tamaños que `style.css` repetía y usar las clases en la app.
+
+**Dónde:**
+
+- `packages/estilos/base.css` → `body` (fondo, texto, fuente, tamaño y altura de línea), `h1`–`h3` (fuente de título, peso 500, interletra), `h1` con `--texto-display` y `h2` con `--texto-titulo`, `:focus-visible` (`2px solid var(--color-foco)`), `.kicker`, `.boton-primario` con transición `var(--duracion-rapida) var(--curva-nexo)`, `.superficie` y `@media (prefers-reduced-motion: reduce)`.
+- `labs/vite/src/main.tsx` → importa `primitivos.css`, `escalas.css`, `semanticos.css` y `base.css` en ese orden, y después `style.css`.
+- `labs/vite/src/style.css` → reescrito: solo layout (contenedor, rejilla, tarjeta, panel del equipo) y siempre con tokens; se borraron los colores (`#0c181a`, `#c9ee85`, `#172c2e`…), los tamaños en px y el foco blanco propio.
+- `labs/vite/src/App.tsx` → `kicker` en el antetítulo, `superficie` en el panel «Mi equipo» y `boton-primario` en «Vaciar equipo»; `labs/vite/src/TarjetaHeroe.tsx` → la tarjeta es `superficie` y «Reclutar» es `boton-primario`.
+- `labs/vite/index.html` → carga DM Sans y Space Grotesk (con `system-ui` de respaldo si no cargan).
+- `tests/estilos.test.ts` → 4 pruebas nuevas de `base.css`.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (body, títulos y foco con tokens; kicker, botón primario y superficie; movimiento reducido y nada escrito a mano).
+- `npm test` → 166 de 166; `npm run build` del laboratorio, `lint`, `typecheck` y `format:check` sin errores.
+- Comprobación visual con `npm run dev` (sin capturas en este paso): el laboratorio debe tomar el fondo, la tipografía y el botón lima de la referencia https://frontend-ucaldas-yanethm.fly.dev/ejemplos/nexo/; con el tamaño de letra del navegador en 20px, el texto y los espacios crecen juntos (escalas en rem); con «reducir movimiento» activado en el sistema, la tarjeta deja de animarse.
+
+**Decisión propia:**
+
+- El orden de los imports importa: los semánticos usan los primitivos y la base usa los semánticos; `style.css` va al final para que el layout del lab pueda ajustar (por ejemplo, el tamaño del título de la tarjeta con `--texto-lg`).
+- La animación de la tarjeta usa `--duracion-media` y `--sombra-elevada`, así que el bloque de movimiento reducido de `base.css` la desactiva sin reglas propias.
+- La tarjeta usa `h2` para el nombre del héroe; como la base da a `h2` el tamaño de título de sección, `style.css` lo reduce a `--texto-lg` dentro de `.tarjeta`.
+
+**Pendiente:** contraste (34), conectar los tokens a `apps/web` (35) y `TarjetaHeroe` con CSS Modules (36).
+
+Commit: el de este paso.
