@@ -7,7 +7,7 @@ import { useSesion } from "../context/sesion";
 import { z } from "zod";
 import { crearEquipo } from "../lib/equipos";
 import { equipoSchema } from "../lib/formulario";
-import type { Equipo } from "../lib/http";
+import { describirError, type Equipo } from "../lib/http";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -49,8 +49,9 @@ export function PanelEquipo({ misionId }: Props) {
       const status = (error as { status?: number }).status;
       // Con sesión, un 401 significa token revocado o vencido: se vuelve al login.
       if (status === 401 && sesion) limpiarSesion();
-      const mensaje = error instanceof Error ? error.message : String(error);
-      setGuardado({ estado: "error", mensaje: status ? status + " · " + mensaje : mensaje });
+      // crearEquipo ya pasó el JSON por interpretarEquipo: aquí se distingue un formato
+      // inesperado (ErrorFormato) de un rechazo HTTP o de un fallo de red.
+      setGuardado({ estado: "error", mensaje: describirError(error) });
     }
   }
 
@@ -105,9 +106,8 @@ export function PanelEquipo({ misionId }: Props) {
       <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión.
       </Pendiente>
-      <Pendiente pasos={[18, 21, 22]} titulo="Asignar">
-        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a la misión con
-        asignarEquipo por GraphQL (paso 22) o con crearAsignacion.
+      <Pendiente pasos={[22]} titulo="Asignar">
+        Asigna el equipo guardado a la misión con asignarEquipo por GraphQL (paso 22).
       </Pendiente>
     </aside>
   );

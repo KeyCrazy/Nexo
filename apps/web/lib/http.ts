@@ -1,5 +1,8 @@
 import { API_NEXO } from "./config";
 
+export type { Equipo } from "./respuestaEquipo";
+export { esEquipo } from "./respuestaEquipo";
+
 export type Heroe = {
   id: number;
   nombre: string;
@@ -16,15 +19,6 @@ export type Pagina<T> = {
   results: T[];
 };
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
-};
 export type EntradaAsignacion = { equipoId: number; misionId: number };
 export type Asignacion = { id: number; usuarioId: number; equipoId: number; misionId: number };
 
@@ -62,19 +56,6 @@ export function esPaginaDeHeroes(v: unknown): v is Pagina<Heroe> {
   );
 }
 
-export function esEquipo(v: unknown): v is Equipo {
-  return (
-    esObjeto(v) &&
-    esNumero(v.id) &&
-    esNumero(v.usuarioId) &&
-    esTexto(v.nombre) &&
-    sonNumeros(v.integrantes) &&
-    esNumero(v.coste) &&
-    esNumero(v.potencia) &&
-    sonTextos(v.roles)
-  );
-}
-
 export function esAsignacion(v: unknown): v is Asignacion {
   return (
     esObjeto(v) &&
@@ -102,6 +83,47 @@ export function conToken(token: string, metodo = "GET", cuerpo?: unknown): Reque
   return { method: metodo, headers, body: JSON.stringify(cuerpo) };
 }
 
+// ---------- Tipos de fallo ----------
+
+// Tres fallos distintos que la interfaz explica de forma distinta:
+// - ErrorHttp: la API respondió con un código de error (tiene status y su mensaje).
+// - ErrorRed: la petición no llegó a la API (sin status).
+// - ErrorFormato: la API respondió bien, pero el JSON no tiene la forma esperada (sin status).
+export class ErrorHttp extends Error {
+  constructor(
+    mensaje: string,
+    readonly status: number,
+  ) {
+    super(mensaje);
+    this.name = "ErrorHttp";
+  }
+}
+export class ErrorRed extends Error {
+  constructor(mensaje = "No se pudo conectar con la API") {
+    super(mensaje);
+    this.name = "ErrorRed";
+  }
+}
+export class ErrorFormato extends Error {
+  constructor(mensaje = "Respuesta inválida") {
+    super(mensaje);
+    this.name = "ErrorFormato";
+  }
+}
+
+// Texto para la interfaz según el tipo de fallo.
+export function describirError(error: unknown): string {
+  if (error instanceof ErrorHttp) return error.status + " · " + error.message;
+  if (error instanceof ErrorFormato)
+    return "La API respondió con un formato inesperado (" + error.message + ")";
+  if (error instanceof ErrorRed) return error.message + ". Revisa tu conexión y reintenta";
+  return error instanceof Error ? error.message : String(error);
+}
+
+// Acepta cualquier JSON: para validarlo después con interpretarEquipo.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const sinValidar = (v: unknown): v is unknown => true;
+
 // ---------- Petición común a todos los servicios ----------
 
 // HTTP fallido → Error con el mensaje de la API y status numérico.
@@ -116,11 +138,11 @@ export async function pedir<T>(
   try {
     respuesta = await fetch(API_NEXO.replace(/\/+$/, "") + ruta, opciones);
   } catch {
-    throw new Error("No se pudo conectar con la API");
+    throw new ErrorRed();
   }
 
   if (respuesta.status === 204) {
-    if (!valida(undefined)) throw new Error("Respuesta inválida");
+    if (!valida(undefined)) throw new ErrorFormato();
     return undefined as T;
   }
 
@@ -136,8 +158,8 @@ export async function pedir<T>(
       esObjeto(cuerpo) && esObjeto(cuerpo.error) && esTexto(cuerpo.error.mensaje)
         ? cuerpo.error.mensaje
         : "Error " + respuesta.status;
-    throw Object.assign(new Error(mensaje), { status: respuesta.status });
+    throw new ErrorHttp(mensaje, respuesta.status);
   }
-  if (!valida(cuerpo)) throw new Error("Respuesta inválida");
+  if (!valida(cuerpo)) throw new ErrorFormato();
   return cuerpo;
 }

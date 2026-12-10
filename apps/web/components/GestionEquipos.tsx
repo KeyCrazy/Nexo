@@ -17,7 +17,7 @@ import {
   reemplazarAsignacion,
   reemplazarEquipo,
 } from "../lib/operaciones";
-import type { Asignacion, Equipo } from "../lib/http";
+import { describirError, type Asignacion, type Equipo } from "../lib/http";
 import { nombreEquipo, type DatosEquipo } from "../lib/formulario";
 import { FormularioEquipo, type HeroeCorto } from "./FormularioEquipo";
 
@@ -33,9 +33,8 @@ type Aviso = { tipo: "ok" | "error"; texto: string } | null;
 // "status · mensaje" para mostrar cualquier error de la API o de red.
 function describir(error: unknown) {
   const status = (error as { status?: number }).status;
-  const mensaje = error instanceof Error ? error.message : String(error);
   const pista = status === 409 ? " (si el equipo tiene asignaciones, elimínalas primero)" : "";
-  return (status ? status + " · " : "") + mensaje + pista;
+  return describirError(error) + pista;
 }
 
 // Equipos y asignaciones de la cuenta: listar, crear, ver, editar (PATCH/PUT) y eliminar.

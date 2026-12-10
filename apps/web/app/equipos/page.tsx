@@ -17,9 +17,8 @@ export default async function MisEquipos() {
         misiones={misiones.map((m) => ({ id: m.id, nombre: etiquetaMision(m).nombre }))}
         heroes={heroes.map(({ id, nombre, rol }) => ({ id, nombre, rol }))}
       />
-      <Pendiente pasos={[21, 26]} titulo="Validación y caché">
-        Valida cada equipo con interpretarEquipo (paso 21) y revisa la caché de las consultas (paso
-        26).
+      <Pendiente pasos={[26]} titulo="Caché">
+        Revisa la caché de las consultas (paso 26).
       </Pendiente>
     </main>
   );
