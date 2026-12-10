@@ -9,6 +9,7 @@ import { crearEquipo } from "../lib/equipos";
 import { equipoSchema } from "../lib/formulario";
 import { describirError, type Equipo } from "../lib/http";
 import { AsignarMision } from "./AsignarMision";
+import { ImportarSeleccion } from "./ImportarSeleccion";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -72,6 +73,7 @@ export function PanelEquipo({ misionId }: Props) {
         ))}
       </ul>
       {errores.integrantes && <p role="alert">{errores.integrantes}</p>}
+      <ImportarSeleccion />
 
       <form onSubmit={guardar} noValidate>
         <label>
