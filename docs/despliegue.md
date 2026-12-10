@@ -5,8 +5,8 @@ docente: no se despliega ningún backend.
 
 ## Producción
 
-- **URL (HTTPS):** _pendiente: https://…vercel.app_
-- **Commit desplegado:** _pendiente_
+- **URL (HTTPS):** https://nexo-ten-indol.vercel.app (HSTS: `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`)
+- **Commit desplegado:** `c5acbf8` (merge del PR #29 en `main`). Primer despliegue: `7ca5152` (merge del PR #28).
 - **Plataforma:** Vercel (plan gratuito, HTTPS incluido, una URL de vista previa por PR).
 
 ## Configuración en Vercel
@@ -42,14 +42,18 @@ npm run verificar -- https://tu-app.vercel.app
 
 Sale con código 0 si la publicación está lista y 1 si no, así que sirve también en CI.
 
-| Fecha       | Frontend                | Resultado                                 |
-| ----------- | ----------------------- | ----------------------------------------- |
-| 2026-12-10  | `http://localhost:3000` | `{"lista":true,"frontend":200,"api":200}` |
-| _pendiente_ | _URL de Vercel_         | _pendiente_                               |
+| Fecha      | Frontend                                             | Resultado                                           |
+| ---------- | ---------------------------------------------------- | --------------------------------------------------- |
+| 2026-12-10 | `http://localhost:3000`                              | `{"lista":true,"frontend":200,"api":200}`           |
+| 2026-12-10 | `https://nexo-ten-indol.vercel.app`                  | `{"lista":true,"frontend":200,"api":200}` (787 ms)  |
+| 2026-12-10 | `https://nexo-ten-indol.vercel.app` tras el rollback | `{"lista":true,"frontend":200,"api":200}` (1212 ms) |
 
 ## Comprobación manual (ventana privada, URL de producción)
 
-- [ ] Abrir directamente `/heroes/3` y `/formacion/1` y recargar: cargan sin pasar por la portada.
+- [x] Abrir directamente `/heroes/3` y `/formacion/1` y recargar: cargan sin pasar por la portada
+      (captura `docs/capturas/paso28-rutaDirecta.jpg`).
+- [x] Rutas directas desde fuera del navegador (`curl`): `/`, `/heroes/3`, `/formacion/1`,
+      `/equipos`, `/ingresar` y `/coordinacion` responden 200.
 - [ ] Iniciar sesión, crear un equipo, recargar, volver a iniciar sesión y encontrarlo en `/equipos`.
 - [ ] Editar el equipo y eliminarlo.
 - [ ] Salir: la cabecera vuelve a mostrar «Ingresar».
@@ -62,7 +66,11 @@ Después, ejecutar la prueba de humo contra la URL de producción.
 
 Ensayo:
 
-- **Fecha:** _pendiente_
-- **De → a (commit):** _pendiente_
-- **Tiempo hasta servir la versión anterior:** _pendiente_
-- **Prueba de humo después del rollback:** _pendiente_
+- **Fecha:** 2026-12-10.
+- **De → a (commit):** `c5acbf8` (PR #29, segundo despliegue, creado a propósito con el commit
+  `addc55e` para tener a qué volver) → `7ca5152` (PR #28).
+- **Tiempo hasta servir la versión anterior:** _anotar_.
+- **Prueba de humo después del rollback:** `{"lista":true,"frontend":200,"api":200}` en 1212 ms
+  (captura `docs/capturas/paso28-rollback.jpg`).
+- Después de un Instant Rollback, Vercel deja de promover solos los despliegues nuevos de `main`
+  hasta que se vuelve a promover uno a mano: hay que hacerlo para que producción siga a `main`.
