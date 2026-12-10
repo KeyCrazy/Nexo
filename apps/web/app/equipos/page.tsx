@@ -2,13 +2,12 @@ import { esquemaCatalogo } from "../../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../../packages/dominio/etiqueta";
 import { GestionEquipos } from "../../components/GestionEquipos";
 import { Pendiente } from "../../components/Pendiente";
-import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
-import { API_NEXO } from "../../lib/config";
+import { catalogoPublico } from "../../lib/catalogoPublico";
 
 // Equipos y asignaciones guardados en la API. El servidor carga las misiones (públicas)
 // y el componente cliente usa el token para las operaciones privadas.
 export default async function MisEquipos() {
-  const { misiones, heroes } = esquemaCatalogo.parse(await cargarCatalogoServidor(API_NEXO));
+  const { misiones, heroes } = esquemaCatalogo.parse((await catalogoPublico.obtener()).datos);
   return (
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>

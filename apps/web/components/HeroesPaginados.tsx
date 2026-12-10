@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useEquipo } from "../context/equipo";
+import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 import { obtenerHeroes } from "../lib/catalogo";
 import type { Heroe, Pagina } from "../lib/http";
 import { EnlaceHeroe } from "./EnlaceHeroe";
@@ -10,6 +11,19 @@ type Estado =
   | { estado: "cargando" }
   | { estado: "error"; mensaje: string }
   | { estado: "listo"; pagina: Pagina<Heroe> };
+
+// Una caché por página (datos públicos): volver a una página ya vista no repite la
+// petición, y dos lecturas a la vez de la misma página comparten una sola.
+type CachePagina = ReturnType<typeof crearCacheCatalogo<Pagina<Heroe>>>;
+const paginas = new Map<number, CachePagina>();
+function cachePagina(numero: number): CachePagina {
+  let cache = paginas.get(numero);
+  if (!cache) {
+    cache = crearCacheCatalogo(() => obtenerHeroes(numero));
+    paginas.set(numero, cache);
+  }
+  return cache;
+}
 
 // Lista de héroes página a página (seis por página) con GET /heroes?pagina=N.
 export function HeroesPaginados() {
@@ -20,7 +34,8 @@ export function HeroesPaginados() {
 
   useEffect(() => {
     let vigente = true;
-    obtenerHeroes(numero)
+    cachePagina(numero)
+      .obtener()
       .then((pagina) => vigente && setCarga({ estado: "listo", pagina }))
       .catch((error: unknown) => {
         if (!vigente) return;
@@ -42,6 +57,11 @@ export function HeroesPaginados() {
   function reintentar() {
     setCarga({ estado: "cargando" });
     setIntento((n) => n + 1);
+  }
+  // «Actualizar»: invalida la página actual y la vuelve a pedir a la API.
+  function actualizar() {
+    cachePagina(numero).invalidar();
+    reintentar();
   }
 
   if (carga.estado === "cargando") return <p role="status">Cargando héroes…</p>;
@@ -83,6 +103,9 @@ export function HeroesPaginados() {
         </span>{" "}
         <button type="button" onClick={() => irA(numero + 1)} disabled={next === null}>
           Página siguiente →
+        </button>{" "}
+        <button type="button" onClick={actualizar}>
+          Actualizar
         </button>
       </nav>
     </section>

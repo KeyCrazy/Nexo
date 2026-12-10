@@ -723,10 +723,37 @@ Commit `8e0149d`.
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `crearCacheCatalogo(cargar)`, cuyo `obtener()` reutiliza el resultado exitoso y la petición pendiente, `invalidar()` fuerza una nueva carga, un fallo no queda almacenado y una petición pendiente invalidada no reemplaza la caché nueva; usar la caché para el catálogo público con un botón «Actualizar» que invalide, y registrar peticiones y tiempos antes y después.
+
+**Dónde:**
+
+- `apps/web/lib/cacheCatalogo.ts` → `crearCacheCatalogo<T>(cargar)`: guarda la promesa vigente (`actual`); dos lecturas simultáneas reciben la misma; en el `catch` solo borra la caché si la petición fallida sigue siendo la vigente (`actual === peticion`); `invalidar()` pone `actual = null`. `new Promise((r) => r(cargar()))` convierte también un error síncrono en rechazo.
+- `apps/web/lib/catalogoPublico.ts` → `catalogoPublico`: caché del catálogo en el servidor, compartida por `/`, `/catalogo` y `/equipos`; cada petición real se registra en la terminal (`[catálogo] petición #N a la API en X ms`) y guarda número, hora y duración.
+- `apps/web/app/catalogo/page.tsx` + `apps/web/app/catalogo/acciones.ts` → muestra «Datos de la petición #N · cargados a las … · tardó X ms» y el botón «Actualizar», una acción de servidor que llama a `catalogoPublico.invalidar()` y `revalidatePath`.
+- `apps/web/components/HeroesPaginados.tsx` → una caché por página en el navegador (`Map<número, caché>`): volver a una página ya vista no repite `GET /heroes?pagina=N`; botón «Actualizar» que invalida la página actual.
+- `tests/cacheCatalogo.test.ts` → 7 pruebas: deduplicación, reutilización, invalidación, fallo que permite reintentar, error síncrono, pendiente antigua que no pisa la nueva y fallo tardío de una petición invalidada que no borra la caché nueva.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (dos lecturas simultáneas hacen una carga; la invalidación fuerza recarga; un error permite reintentar y la pendiente antigua no pisa la nueva).
+- `npm test` → 123 de 123 en verde; `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- Antes y después, con `npm run build` + `npm start`: antes cada visita a `/`, `/catalogo` o `/equipos` hacía su propia petición `no-store` al catálogo; ahora la terminal registra una sola (`petición #1 … en 8005 ms`, con la API fría) y las visitas siguientes respondieron en 15–76 ms sin nueva petición.
+- Al recargar `/catalogo` se mantiene «petición #1» con la misma hora (captura `docs/capturas/paso25-cacheCatalogo.jpg`); «Actualizar» pasa a «petición #2» con hora nueva (captura `docs/capturas/paso25-actualizar.jpg`).
+- En `/formacion/1`, al ir a la página 2 y volver a la 1, Network no muestra una nueva petición de la página 1 (captura `docs/capturas/paso25-network.jpg`).
+- No medí Lighthouse: la guía aclara que aquí se comprueba la deduplicación, no una mejora de Core Web Vitals.
+
+**Decisión propia:**
+
+- Guardo la promesa y no el valor: así se deduplican también las lecturas que llegan mientras la primera petición sigue en curso.
+- La comparación `actual === peticion` evita dos carreras: que una respuesta vieja sustituya a la nueva y que el fallo tardío de una petición invalidada borre una caché buena.
+- Solo cacheo datos públicos. Los equipos y asignaciones dependen del token y no pasan por esta caché, porque la del servidor es una sola para todas las sesiones.
+- La caché del servidor no caduca sola: el catálogo cambia poco y «Actualizar» permite refrescarlo. Con varias instancias del servidor cada una tendría su propia caché; para producción convendría un tiempo de caducidad o la caché de Next.js.
+
+**Pendiente:** sustituir las listas por `TarjetaHeroe` (paso 36).
+
+Commit `678059e`.
+
+---
 
 ## Módulo 6 · Desarrollo asistido por IA
 
