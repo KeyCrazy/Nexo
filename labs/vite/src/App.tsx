@@ -8,6 +8,7 @@ import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { useCatalogo } from "./useCatalogo";
 import { EquipoProvider, useEquipo } from "./EquipoContext";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 
 const URL_CATALOGO = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
 
@@ -36,7 +37,13 @@ function Central() {
   const resumen = resumirEquipo(equipo);
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>Mi central</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-    {carga.estado === "cargando" ? <p role="status">Buscando héroes…</p> : carga.estado === "error" ? <div role="alert"><p>{carga.mensaje}</p><button onClick={recargar}>Reintentar</button></div> : <>
+    {carga.estado !== "listo" ? <EstadoCatalogo
+      estado={carga.estado}
+      heroes={[]}
+      error={carga.estado === "error" ? carga.mensaje : undefined}
+      onReintentar={recargar}
+      onSeleccionar={id => dispatch({ tipo: "añadir", id })}
+    /> : <>
       <input type="search" placeholder="Buscar héroe..." value={busqueda} onChange={e => setBusqueda(e.target.value)}/>
       <select value={rol} onChange={e => setRol(e.target.value)}>
         <option value="">Todos los roles</option>
@@ -63,7 +70,7 @@ function Central() {
         <hr />
       </section>
       {filtrados.length === 0
-      ? <p role="status">Ningún heroe coincide con "{busqueda}"</p>
+      ? <EstadoCatalogo estado="listo" heroes={[]} onReintentar={recargar} onSeleccionar={id => dispatch({ tipo: "añadir", id })} />
       : <div className="catalogo">{filtrados.map(heroe => 
         <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={alReclutar}/>
       )}</div>}
@@ -71,10 +78,36 @@ function Central() {
   </main>;
 }
 
+type ModoDemo = "cargando" | "error" | "vacio" | "lista";
+
+function DemoEstadoCatalogo() {
+  const [modo, setModo] = useState<ModoDemo>("lista");
+  const [ultimo, setUltimo] = useState("");
+  const heroesDemo = [{ id: 37, nombre: "Raíz" }, { id: 1, nombre: "Voltaria" }];
+  return <details>
+    <summary>Probar EstadoCatalogo</summary>
+    <select value={modo} onChange={e => setModo(e.target.value as ModoDemo)}>
+      <option value="cargando">Cargando</option>
+      <option value="error">Error</option>
+      <option value="vacio">Lista vacía</option>
+      <option value="lista">Lista con héroes</option>
+    </select>
+    <EstadoCatalogo
+      estado={modo === "cargando" || modo === "error" ? modo : "listo"}
+      heroes={modo === "lista" ? heroesDemo : []}
+      error="Error de prueba"
+      onReintentar={() => setUltimo("Reintentar pulsado")}
+      onSeleccionar={id => setUltimo("onSeleccionar recibió " + id)}
+    />
+    <p>{ultimo}</p>
+  </details>;
+}
+
 export function App() {
   const [visible, setVisible] = useState(true);
   return <EquipoProvider>
     {import.meta.env.DEV && <button onClick={() => setVisible(v => !v)}>{visible ? "Desmontar catálogo" : "Montar catálogo"}</button>}
+    {import.meta.env.DEV && <DemoEstadoCatalogo />}
     {visible && <Central />}
   </EquipoProvider>;
 }
