@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
-import "./esqueleto.css";
+import "./nexo.css";
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
+import { API_NEXO } from "../lib/config";
 
 // next/font descarga las fuentes al construir y las sirve desde la propia app (sin
 // peticiones a Google en el navegador). Cada una crea una variable CSS en <html> que
@@ -30,7 +31,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Cabecera />
           {children}
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
+        <footer className="pie-app">
+          <span className="marca">NEXO</span>
+          <p>Reto 04 · Frontend Universidad de Caldas · Personajes originales</p>
+          <a href={API_NEXO + "/"} target="_blank" rel="noreferrer">
+            Explorar API ↗
+          </a>
+        </footer>
       </body>
     </html>
   );

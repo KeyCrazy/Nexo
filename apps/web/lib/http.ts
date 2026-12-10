@@ -11,6 +11,10 @@ export type Heroe = {
   fuerza: number;
   inteligencia: number;
   velocidad: number;
+  // Campos de la API v2 que la interfaz usa si llegan (esHeroe no los exige).
+  poder?: string;
+  descripcion?: string;
+  arte?: { retrato: string; columna: number; fila: number; columnas: number; filas: number };
 };
 export type Pagina<T> = {
   count: number;

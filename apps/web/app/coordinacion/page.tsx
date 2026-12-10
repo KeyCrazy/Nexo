@@ -5,7 +5,7 @@ import { FormularioMision } from "../../components/FormularioMision";
 export default function Coordinacion() {
   return (
     <main className="pagina">
-      <p className="kicker">Vista de coordinación</p>
+      <p className="kicker">VISTA DE COORDINACIÓN</p>
       <h1>Publicar misión</h1>
       <FormularioMision />
     </main>

@@ -1,4 +1,5 @@
-/* Estilos propios de la tarjeta. Solo tokens: sin colores, px de texto ni espacios a mano. */
+/* Tarjeta de héroe con el aspecto de la referencia NEXO (vista de formación).
+   Solo tokens: sin colores, px de texto ni espacios escritos a mano. */
 .tarjeta {
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
@@ -22,21 +23,94 @@
   background: var(--color-superficie-activa);
 }
 
-.cuerpo {
-  padding: var(--espacio-5);
+:global(.tema-formacion) .tarjeta:not(.seleccionada) {
+  background: linear-gradient(145deg, var(--color-superficie-elevada), var(--color-superficie));
+}
+
+/* Escenario de la figura: enlace al expediente con la figura de cuerpo completo. */
+.visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 310px;
+  overflow: hidden;
+  color: var(--color-texto);
+  text-decoration: none;
+  background:
+    radial-gradient(ellipse at 50% 85%, var(--color-superficie-activa), transparent 70%),
+    linear-gradient(180deg, var(--color-superficie-activa), var(--color-fondo-profundo));
+}
+
+.visual::after {
+  content: "";
+  position: absolute;
+  inset: 75% 0 0;
+  background: linear-gradient(transparent, var(--color-fondo-profundo));
+  pointer-events: none;
+}
+
+.visual :global(.cuerpo-completo) {
+  width: 220px;
+  max-width: 85%;
+  transition:
+    transform var(--duracion-lenta) var(--curva-nexo),
+    filter var(--duracion-media);
+}
+
+.visual:hover :global(.cuerpo-completo) {
+  transform: translateY(-5px) scale(1.04);
 }
 
 .rol {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  z-index: 1;
+  padding: var(--espacio-1) var(--espacio-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+}
+
+.estado {
+  position: absolute;
+  bottom: 10px;
+  left: 17px;
+  z-index: 1;
   font-size: var(--texto-xs);
   color: var(--color-texto-suave);
-  letter-spacing: var(--interletra-etiqueta);
-  text-transform: uppercase;
+}
+
+.seleccionada .estado {
+  color: var(--color-acento);
+}
+
+.cuerpo {
+  padding: var(--espacio-4);
+}
+
+.identidad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.poder {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
 }
 
 .nombre {
+  margin: 0;
+  padding: var(--espacio-1) 0 var(--espacio-4);
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
-  margin: var(--espacio-1) 0 var(--espacio-4);
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 .nombre a {
@@ -44,38 +118,124 @@
   text-decoration: none;
 }
 
-/* Retrato recortado del atlas de la API (columna y fila del héroe). */
-.retrato {
-  aspect-ratio: 3 / 4;
-  background-repeat: no-repeat;
-  background-color: var(--color-fondo-profundo);
-}
-
-.datos {
+.precio {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-1) var(--espacio-3);
-  margin: 0 0 var(--espacio-4);
-  font-size: var(--texto-sm);
-  color: var(--color-texto-tenue);
+  flex-direction: column;
+  text-align: right;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
 }
 
-.datos dd {
-  margin: 0;
+.precio b {
+  font-size: var(--texto-lg);
+  font-weight: 500;
   color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+}
+
+/* Anula la regla global dl > div (fila con valor a la derecha). */
+.estadisticas > div {
+  display: block;
+  padding: 0;
+}
+
+.estadisticas dt {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.estadisticas dd {
+  margin: 0;
+}
+
+.estadisticas meter {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: var(--espacio-1) 0 0;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: var(--color-borde);
+}
+
+.estadisticas meter::-webkit-meter-bar {
+  background: var(--color-borde);
+  border: 0;
+  height: 5px;
+}
+
+.estadisticas meter::-webkit-meter-optimum-value {
+  background: var(--color-texto-tenue);
+  border-radius: var(--radio-sm);
+}
+
+.estadisticas meter::-moz-meter-bar {
+  background: var(--color-texto-tenue);
+}
+
+/* Reclutar / retirar: contorno; relleno con el acento cuando el héroe ya está. */
+.agregar {
+  width: 100%;
+  margin: var(--espacio-5) 0 0;
+  padding: var(--espacio-3) var(--espacio-2);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  transition: background var(--duracion-rapida) var(--curva-nexo);
+}
+
+.agregar:hover:not(:disabled) {
+  background: var(--color-superficie-activa);
+}
+
+.agregar[aria-pressed="true"] {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  border-color: transparent;
+}
+
+.agregar[aria-pressed="true"]:hover {
+  background: var(--color-acento-hover);
 }
 
 .rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espacio-5);
   padding: 0;
-  margin: var(--espacio-5) 0;
+  margin: 0;
   list-style: none;
+}
+
+@media (max-width: 1050px) {
+  .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rejilla {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tarjeta:hover {
+    transform: none;
+  }
+  .visual:hover :global(.cuerpo-completo) {
     transform: none;
   }
 }

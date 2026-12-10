@@ -97,7 +97,7 @@ export function FormularioMision() {
         ))}
         {error("rolesRequeridos")}
       </fieldset>
-      <button type="submit" className="boton-primario" disabled={isSubmitting}>
+      <button type="submit" className="primario" disabled={isSubmitting}>
         {isSubmitting ? "Publicando…" : "Publicar misión"}
       </button>
       {creada && (

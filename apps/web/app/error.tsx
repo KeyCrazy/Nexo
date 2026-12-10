@@ -12,7 +12,7 @@ export default function ErrorPagina({ error, reset }: Props) {
       <div role="alert">
         <h1>Algo ha fallado</h1>
         <p>{error.message}</p>
-        <button type="button" className="boton-primario" onClick={reset}>
+        <button type="button" className="primario" onClick={reset}>
           Reintentar
         </button>
       </div>

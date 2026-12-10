@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 import { obtenerHeroes } from "../lib/catalogo";
+import { useEquipo } from "../context/equipo";
 import type { Heroe, Pagina } from "../lib/http";
 import { ListaTarjetas, TarjetaHeroe } from "./TarjetaHeroe";
 
@@ -26,6 +27,7 @@ function cachePagina(numero: number): CachePagina {
 
 // Lista de héroes página a página (seis por página) con GET /heroes?pagina=N.
 export function HeroesPaginados() {
+  const { ids } = useEquipo();
   const [numero, setNumero] = useState(1);
   const [intento, setIntento] = useState(0);
   const [carga, setCarga] = useState<Estado>({ estado: "cargando" });
@@ -62,22 +64,67 @@ export function HeroesPaginados() {
     reintentar();
   }
 
-  if (carga.estado === "cargando") return <p role="status">Cargando héroes…</p>;
+  const titulo = (conteo: string) => (
+    <div className="titulo">
+      <div>
+        <p className="kicker">02 / EL ESCUADRÓN</p>
+        <h2 id="titulo-arsenal">Arsenal de héroes</h2>
+      </div>
+      <span className="conteo">{conteo}</span>
+    </div>
+  );
+
+  if (carga.estado === "cargando") {
+    return (
+      <>
+        {titulo("…")}
+        <p role="status" className="conteo">
+          Cargando héroes…
+        </p>
+      </>
+    );
+  }
   if (carga.estado === "error") {
     return (
-      <div role="alert">
-        <p>No pudimos cargar los héroes: {carga.mensaje}</p>
-        <button type="button" onClick={reintentar}>
-          Reintentar
-        </button>
-      </div>
+      <>
+        {titulo("Sin conexión")}
+        <div role="alert" className="error-catalogo">
+          <h2>No pudimos cargar los héroes</h2>
+          <p>{carga.mensaje}. Comprueba tu conexión y vuelve a intentarlo.</p>
+          <button type="button" className="primario" onClick={reintentar}>
+            Reintentar <span>↗</span>
+          </button>
+        </div>
+      </>
     );
   }
 
   const { count, next, previous, results } = carga.pagina;
   const total = Math.max(1, Math.ceil(count / Math.max(1, results.length)));
   return (
-    <section aria-label="Héroes para reclutar">
+    <>
+      {titulo(`${results.length} / ${count} agentes`)}
+      <nav className="barra-catalogo" aria-label="Páginas de héroes">
+        <div className="roles">
+          <button type="button" onClick={() => irA(numero - 1)} disabled={previous === null}>
+            ← Página anterior
+          </button>
+          <button type="button" aria-pressed="true" tabIndex={-1}>
+            Página {numero} de {total}
+          </button>
+          <button type="button" onClick={() => irA(numero + 1)} disabled={next === null}>
+            Página siguiente →
+          </button>
+        </div>
+        <button type="button" className="ver-briefing" onClick={actualizar}>
+          Actualizar
+        </button>
+      </nav>
+      {ids.length === 4 && (
+        <p className="aviso-cupo" role="status">
+          Equipo completo. Retira un agente para cambiar la formación.
+        </p>
+      )}
       <ListaTarjetas>
         {results.map((heroe) => (
           <li key={heroe.id}>
@@ -85,20 +132,6 @@ export function HeroesPaginados() {
           </li>
         ))}
       </ListaTarjetas>
-      <nav aria-label="Páginas de héroes">
-        <button type="button" onClick={() => irA(numero - 1)} disabled={previous === null}>
-          ← Página anterior
-        </button>{" "}
-        <span>
-          Página {numero} de {total} · {count} héroes
-        </span>{" "}
-        <button type="button" onClick={() => irA(numero + 1)} disabled={next === null}>
-          Página siguiente →
-        </button>{" "}
-        <button type="button" onClick={actualizar}>
-          Actualizar
-        </button>
-      </nav>
-    </section>
+    </>
   );
 }

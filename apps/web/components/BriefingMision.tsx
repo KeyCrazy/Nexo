@@ -34,12 +34,18 @@ export function BriefingMision({ misionId }: { misionId: number }) {
     setIntento((n) => n + 1);
   }
 
-  if (carga.estado === "cargando") return <p role="status">Consultando la misión…</p>;
+  if (carga.estado === "cargando") {
+    return (
+      <p role="status" className="inteligencia-campo">
+        Consultando la inteligencia de campo…
+      </p>
+    );
+  }
   if (carga.estado === "error") {
     return (
-      <div role="alert">
+      <div role="alert" className="inteligencia-campo">
         <p>No se pudo consultar la misión: {carga.mensaje}</p>
-        <button type="button" onClick={reintentar}>
+        <button type="button" className="ver-briefing" onClick={reintentar}>
           Reintentar
         </button>
       </div>
@@ -48,14 +54,13 @@ export function BriefingMision({ misionId }: { misionId: number }) {
 
   const { mision } = carga;
   return (
-    <section aria-labelledby="titulo-briefing" className="briefing">
-      <h2 id="titulo-briefing">{mision.nombre}</h2>
-      <p>Lugar: {mision.lugar.nombre}</p>
-      <p>Héroes adecuados ({mision.heroes.length}):</p>
+    <section aria-labelledby="titulo-inteligencia" className="inteligencia-campo">
+      <h3 id="titulo-inteligencia">Inteligencia de campo · {mision.lugar.nombre}</h3>
+      <p>Héroes adecuados según la central ({mision.heroes.length}):</p>
       <ul>
         {mision.heroes.map((heroe) => (
           <li key={heroe.id}>
-            {heroe.nombre} · {heroe.rol}
+            {heroe.nombre} <small>{heroe.rol}</small>
           </li>
         ))}
       </ul>

@@ -14,15 +14,20 @@ export default async function Catalogo() {
 
   return (
     <main className="pagina">
-      <p className="kicker">Arsenal de héroes</p>
-      <h1>Catálogo</h1>
-      <form action={actualizarCatalogo} className="estado-cache">
-        <p role="status">
-          Datos de la petición #{catalogo.numero} a la API · cargados a las {hora} · tardó{" "}
-          {catalogo.ms} ms
-        </p>
-        <button type="submit">Actualizar</button>
-      </form>
+      <div className="titulo">
+        <div>
+          <p className="kicker">02 / EL ESCUADRÓN</p>
+          <h1>Arsenal de héroes</h1>
+        </div>
+        <form action={actualizarCatalogo} className="estado-cache">
+          <p role="status">
+            Petición #{catalogo.numero} a la API · {hora} · {catalogo.ms} ms
+          </p>
+          <button type="submit" className="ver-briefing">
+            Actualizar
+          </button>
+        </form>
+      </div>
       <FiltrosCatalogo heroes={heroes} />
     </main>
   );

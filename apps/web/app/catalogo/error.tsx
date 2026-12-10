@@ -11,7 +11,7 @@ export default function ErrorCatalogo({ error, reset }: Props) {
       <div role="alert">
         <h1>No pudimos cargar el catálogo</h1>
         <p>{error.message}</p>
-        <button type="button" className="boton-primario" onClick={reset}>
+        <button type="button" className="primario" onClick={reset}>
           Reintentar
         </button>
       </div>

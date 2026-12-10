@@ -101,7 +101,7 @@ export function FormularioAcceso() {
         {errors.clave && <span role="alert">{errors.clave.message}</span>}
       </p>
       {modo === "registrar" && <p>Usa una clave exclusiva para este ejercicio.</p>}
-      <button type="submit" className="boton-primario" disabled={isSubmitting}>
+      <button type="submit" className="primario" disabled={isSubmitting}>
         {isSubmitting ? (modo === "ingresar" ? "Ingresando…" : "Creando cuenta…") : textoBoton}
       </button>
       {errors.root?.servidor && <p role="alert">{errors.root.servidor.message}</p>}
