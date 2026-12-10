@@ -1071,3 +1071,32 @@ Commit: el de este paso.
 **Pendiente:** conectar los tokens a `apps/web` (35), donde los campos usarán `--color-borde-fuerte`, y `TarjetaHeroe` con CSS Modules (36).
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Tokens en Next.js
+
+**Requisito:** que `apps/web/app/globals.css` importe los cuatro archivos de `packages/estilos` en orden (primitivos, escalas, semánticos y base), que las fuentes usen las variables de `next/font` con respaldo y que no redefina colores; cargar DM Sans y Space Grotesk con `next/font` en `layout.tsx` y comprobar que la app se parece a la referencia.
+
+**Dónde:**
+
+- `apps/web/app/globals.css` → los cuatro `@import "../../../packages/estilos/…"` antes de cualquier regla; `:root` con `--nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif` y `--nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif`. Reemplaza la hoja de la plantilla de Next (blanco y negro, Arial, reset de márgenes). Añade solo reglas de la app con tokens: campos con `--color-borde-fuerte` (4.74:1, paso 34), campo inválido con `--color-peligro`, `role="alert"` con `--color-texto-peligro`, botones deshabilitados y el pie.
+- `apps/web/app/layout.tsx` → `DM_Sans` y `Space_Grotesk` de `next/font/google` con `variable: "--fuente-dm-sans"` y `"--fuente-space-grotesk"`, y sus clases en `<html>`.
+- `apps/web/next.config.ts` → ya tenía `turbopack.root` en la raíz del taller, necesario para importar `packages/estilos` desde `apps/web`.
+- `tests/estilos.test.ts` → 2 pruebas nuevas: orden de los `@import` antes de cualquier regla, y fuentes con respaldo sin redefinir colores.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (cuatro archivos en orden; fuentes de `next/font` con respaldo; no redefine colores).
+- `npm run build` en `apps/web` sin errores; el CSS generado contiene `--nexo-lima-300: #c9ee85`, la familia `"DM Sans"` y `.tema-formacion`. Con `next start`, `<html>` lleva las dos clases de variables de fuente y `/catalogo` responde 200.
+- `npm test` → 16 de 16 en `tests/estilos.test.ts`; `lint` y `typecheck` sin errores. Sin capturas en este paso.
+
+**Decisión propia:**
+
+- `next/font` en vez del `<link>` a Google Fonts que usé en el laboratorio Vite: Next descarga las fuentes al construir y las sirve desde la app, así el navegador no hace peticiones a Google y no hay salto de tipografía.
+- `globals.css` no define ningún color: si la marca cambia, se cambia en `packages/estilos` y se actualizan a la vez la app Next y el laboratorio Vite.
+- Mantengo `esqueleto.css` (layout de la cabecera, columnas y avisos «pendiente»), que ya usaba los tokens con valores de respaldo.
+
+**Pendiente:** `TarjetaHeroe` con CSS Modules (paso 36).
+
+Commit: el de este paso.
