@@ -262,10 +262,27 @@ Commit `60102d5`.
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `EstadoCatalogo(props)` sin modificar sus props: cargando con `role="status"`, error con `role="alert"` y botón Reintentar, lista vacía con «Sin héroes» y lista con un botón por héroe que llama a `onSeleccionar(id)`; integrarlo en `App.tsx` y comprobar los cuatro estados con ratón y teclado.
+
+**Dónde:**
+- `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo(props)`: un `if` por estado (renderizado condicional); los botones son `<button type="button">` con `onClick={props.onReintentar}` y `onClick={() => props.onSeleccionar(heroe.id)}`.
+- `labs/vite/src/App.tsx` → `Central` usa `EstadoCatalogo` para la carga, el error con reintento (`onReintentar={recargar}`) y el caso sin resultados del filtro. `DemoEstadoCatalogo` (solo en desarrollo) es un panel desplegable con un `<select>` que cambia las props para ver los cuatro estados y muestra qué callback se llamó.
+
+**Cómo se comprueba:**
+- Pruebas de la guía: los 3 casos en verde (carga y error accesibles, lista vacía y nombres, reintentar y seleccionar llaman al callback).
+- `npm run typecheck` y `npm run build` sin errores.
+- Panel de prueba cerrado (captura `docs/capturas/paso12-estadoCerrado.jpg`) y cada estado: cargando (`paso12-estadoCargando.jpg`), error con Reintentar (`paso12-estadoError.jpg`), «Sin héroes» (`paso12-sinHeroes.jpg`) y lista con héroes (`paso12-listaConHeroes.jpg`).
+- Con teclado (Tab hasta «Raíz» y Enter) aparece «onSeleccionar recibió 37», el caso de ejemplo de la guía (captura `docs/capturas/paso12-seleccionar37.jpg`).
+
+**Decisión propia:**
+- Uso `<button>` nativos en lugar de `<div onClick>`: son accesibles con teclado y lectores de pantalla sin código extra, que es lo que pide probar «con ratón y teclado». `type="button"` evita que envíen un formulario si el componente acaba dentro de uno.
+- El componente no conoce de dónde vienen los datos ni qué hace al seleccionar: recibe todo por props y avisa con callbacks. Por eso lo pude usar en la app real (reintentar llama a `recargar`) y en el panel de prueba con datos falsos sin cambiarlo.
+- Sustituí mi carga, error y mensaje de «sin resultados» de `App.tsx` por este componente, para que esos estados se pinten igual en toda la app.
+- El panel de prueba solo existe en desarrollo (`import.meta.env.DEV`), igual que el botón de desmontar del paso 9.
+
+Commit `8edc51b`.
+
+---
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
