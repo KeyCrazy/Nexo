@@ -1,29 +1,38 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useSesion } from "../context/sesion";
-import { iniciarSesion, registrarUsuario, type Credenciales } from "../lib/autenticacion";
+import { iniciarSesion, registrarUsuario } from "../lib/autenticacion";
+import {
+  credencialesSchema,
+  mensajeServidor,
+  type FormularioCredenciales,
+} from "../lib/formulario";
 
 type Modo = "ingresar" | "registrar";
 
-// Formulario de acceso: inicia sesión o crea una cuenta. La sesión recibida se guarda
-// en Context (solo en memoria) y se vuelve a la campaña.
+// Formulario de acceso con React Hook Form + Zod: inicia sesión o crea una cuenta.
+// La sesión recibida se guarda en Context (solo en memoria).
 export function FormularioAcceso() {
   const router = useRouter();
   const { sesion, guardarSesion } = useSesion();
   const [modo, setModo] = useState<Modo>("ingresar");
-  const [usuario, setUsuario] = useState("");
-  const [clave, setClave] = useState("");
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<FormularioCredenciales>({
+    resolver: zodResolver(credencialesSchema),
+    defaultValues: { usuario: "", clave: "" },
+  });
 
-  async function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (enviando) return;
-    setEnviando(true);
-    setError(null);
-    const datos: Credenciales = { usuario: usuario.trim(), clave };
+  // Solo se ejecuta si el esquema aceptó los datos; mientras espera, isSubmitting
+  // desactiva el botón y evita un segundo envío.
+  async function enviar(datos: FormularioCredenciales) {
     try {
       const nueva = await (modo === "ingresar" ? iniciarSesion(datos) : registrarUsuario(datos));
       guardarSesion(nueva);
@@ -31,14 +40,8 @@ export function FormularioAcceso() {
       const siguiente = new URLSearchParams(window.location.search).get("siguiente") ?? "/";
       const interna = siguiente.startsWith("/") && !siguiente.startsWith("//");
       router.push(interna ? siguiente : "/");
-    } catch (e) {
-      const status = (e as { status?: number }).status;
-      const mensaje = e instanceof Error ? e.message : String(e);
-      setError(
-        status ? status + " · " + mensaje : mensaje + ". Revisa tu conexión y vuelve a intentarlo.",
-      );
-    } finally {
-      setEnviando(false);
+    } catch (error) {
+      setError("root.servidor", { message: mensajeServidor(error) });
     }
   }
 
@@ -52,7 +55,12 @@ export function FormularioAcceso() {
 
   const textoBoton = modo === "ingresar" ? "Ingresar" : "Crear cuenta";
   return (
-    <form onSubmit={enviar} aria-label={textoBoton} className="formulario-acceso">
+    <form
+      onSubmit={handleSubmit(enviar)}
+      noValidate
+      aria-label={textoBoton}
+      className="formulario-acceso"
+    >
       <p>
         <button
           type="button"
@@ -73,37 +81,30 @@ export function FormularioAcceso() {
         <label>
           Alias{" "}
           <input
-            name="usuario"
             autoComplete="username"
-            value={usuario}
-            onChange={(e) => setUsuario(e.target.value)}
-            required
+            aria-invalid={errors.usuario ? true : undefined}
+            {...register("usuario")}
           />
-        </label>
+        </label>{" "}
+        {errors.usuario && <span role="alert">{errors.usuario.message}</span>}
       </p>
       <p>
         <label>
           Clave{" "}
           <input
-            name="clave"
             type="password"
             autoComplete={modo === "ingresar" ? "current-password" : "new-password"}
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
-            required
+            aria-invalid={errors.clave ? true : undefined}
+            {...register("clave")}
           />
-        </label>
+        </label>{" "}
+        {errors.clave && <span role="alert">{errors.clave.message}</span>}
       </p>
-      {modo === "registrar" && (
-        <p>
-          Alias de 3 a 40 caracteres (minúsculas, números, _ o -) y clave de al menos 10 caracteres,
-          exclusiva para este ejercicio.
-        </p>
-      )}
-      <button type="submit" className="boton-primario" disabled={enviando}>
-        {enviando ? (modo === "ingresar" ? "Ingresando…" : "Creando cuenta…") : textoBoton}
+      {modo === "registrar" && <p>Usa una clave exclusiva para este ejercicio.</p>}
+      <button type="submit" className="boton-primario" disabled={isSubmitting}>
+        {isSubmitting ? (modo === "ingresar" ? "Ingresando…" : "Creando cuenta…") : textoBoton}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {errors.root?.servidor && <p role="alert">{errors.root.servidor.message}</p>}
     </form>
   );
 }

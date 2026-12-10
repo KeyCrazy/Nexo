@@ -18,6 +18,8 @@ import {
   reemplazarEquipo,
 } from "../lib/operaciones";
 import type { Asignacion, Equipo } from "../lib/http";
+import { nombreEquipo, type DatosEquipo } from "../lib/formulario";
+import { FormularioEquipo, type HeroeCorto } from "./FormularioEquipo";
 
 export type MisionCorta = { id: number; nombre: string };
 
@@ -36,16 +38,15 @@ function describir(error: unknown) {
   return (status ? status + " · " : "") + mensaje + pista;
 }
 
-// "1, 2, 3" → [1, 2, 3]. Ids repetidos o inexistentes los rechaza la API con 400.
-const leerIds = (texto: string) =>
-  texto
-    .split(",")
-    .map((parte) => Number(parte.trim()))
-    .filter((n) => Number.isInteger(n) && n > 0);
-
 // Equipos y asignaciones de la cuenta: listar, crear, ver, editar (PATCH/PUT) y eliminar.
 // Después de cada escritura vuelve a consultar las dos listas a la API.
-export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
+export function GestionEquipos({
+  misiones,
+  heroes,
+}: {
+  misiones: MisionCorta[];
+  heroes: HeroeCorto[];
+}) {
   const { sesion, limpiarSesion } = useSesion();
 
   if (!sesion) {
@@ -65,6 +66,7 @@ export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
       key={sesion.token}
       token={sesion.token}
       misiones={misiones}
+      heroes={heroes}
       alExpirar={limpiarSesion}
     />
   );
@@ -73,10 +75,12 @@ export function GestionEquipos({ misiones }: { misiones: MisionCorta[] }) {
 function PanelPrivado({
   token,
   misiones,
+  heroes,
   alExpirar,
 }: {
   token: string;
   misiones: MisionCorta[];
+  heroes: HeroeCorto[];
   alExpirar: () => void;
 }) {
   const [datos, setDatos] = useState<Datos>({ estado: "cargando" });
@@ -122,6 +126,19 @@ function PanelPrivado({
     }
   }
 
+  // Igual que ejecutar, pero para formularios: si la API rechaza, el error vuelve al
+  // formulario para mostrarlo junto a sus campos (un 401 sigue llevando al login).
+  async function escribir(accion: () => Promise<unknown>, exito: string) {
+    try {
+      await accion();
+    } catch (error) {
+      if ((error as { status?: number }).status === 401) alExpirar();
+      throw error;
+    }
+    setAviso({ tipo: "ok", texto: exito });
+    recargar();
+  }
+
   async function ver(accion: () => Promise<Equipo | Asignacion>) {
     try {
       setDetalle(JSON.stringify(await accion()));
@@ -139,11 +156,11 @@ function PanelPrivado({
 
   return (
     <div className="gestion-equipos">
-      <FormularioCrear
-        ocupado={ocupado}
-        alCrear={(nombre, integrantes) =>
-          ejecutar(() => crearEquipo(token, { nombre, integrantes }), "Equipo creado")
-        }
+      <h2>Crear equipo</h2>
+      <FormularioEquipo
+        heroes={heroes}
+        textoBoton="Crear equipo"
+        alEnviar={(datos) => escribir(() => crearEquipo(token, datos), "Equipo creado")}
       />
 
       {/* GET /equipos/{id} con cualquier ID: el de otra cuenta responde 404. */}
@@ -201,6 +218,7 @@ function PanelPrivado({
                   key={equipo.id + ":" + equipo.nombre + ":" + equipo.integrantes.join()}
                   equipo={equipo}
                   misiones={misiones}
+                  heroes={heroes}
                   ocupado={ocupado}
                   alVer={() => ver(() => obtenerEquipo(token, equipo.id))}
                   alRenombrar={(nombre) =>
@@ -209,9 +227,9 @@ function PanelPrivado({
                       "Nombre actualizado (PATCH)",
                     )
                   }
-                  alReemplazar={(nombre, integrantes) =>
-                    ejecutar(
-                      () => reemplazarEquipo(token, equipo.id, { nombre, integrantes }),
+                  alReemplazar={(datos) =>
+                    escribir(
+                      () => reemplazarEquipo(token, equipo.id, datos),
                       "Equipo reemplazado (PUT)",
                     )
                   }
@@ -267,37 +285,6 @@ function PanelPrivado({
   );
 }
 
-function FormularioCrear({
-  ocupado,
-  alCrear,
-}: {
-  ocupado: boolean;
-  alCrear: (nombre: string, integrantes: number[]) => void;
-}) {
-  const [nombre, setNombre] = useState("");
-  const [integrantes, setIntegrantes] = useState("1, 2, 3");
-  return (
-    <form
-      aria-label="Crear equipo"
-      onSubmit={(e) => {
-        e.preventDefault();
-        alCrear(nombre, leerIds(integrantes));
-      }}
-    >
-      <label>
-        Nombre del equipo <input value={nombre} onChange={(e) => setNombre(e.target.value)} />
-      </label>{" "}
-      <label>
-        Integrantes (ids){" "}
-        <input value={integrantes} onChange={(e) => setIntegrantes(e.target.value)} />
-      </label>{" "}
-      <button type="submit" className="boton-primario" disabled={ocupado}>
-        Crear equipo
-      </button>
-    </form>
-  );
-}
-
 function SelectorMision({
   misiones,
   valor,
@@ -321,17 +308,30 @@ function SelectorMision({
 function FilaEquipo(props: {
   equipo: Equipo;
   misiones: MisionCorta[];
+  heroes: HeroeCorto[];
   ocupado: boolean;
   alVer: () => void;
   alRenombrar: (nombre: string) => void;
-  alReemplazar: (nombre: string, integrantes: number[]) => void;
+  alReemplazar: (datos: DatosEquipo) => Promise<unknown>;
   alEliminar: () => void;
   alAsignar: (misionId: number) => void;
 }) {
   const { equipo, misiones, ocupado } = props;
   const [nombre, setNombre] = useState(equipo.nombre);
-  const [integrantes, setIntegrantes] = useState(equipo.integrantes.join(", "));
+  const [errorNombre, setErrorNombre] = useState<string | null>(null);
+  const [editando, setEditando] = useState(false);
   const [misionId, setMisionId] = useState(misiones[0]?.id ?? 1);
+
+  // PATCH solo con un nombre válido (mismas reglas que el formulario de equipo).
+  function renombrar() {
+    const resultado = nombreEquipo.safeParse(nombre);
+    if (!resultado.success) {
+      setErrorNombre(resultado.error.issues[0]?.message ?? "Nombre inválido");
+      return;
+    }
+    setErrorNombre(null);
+    props.alRenombrar(resultado.data);
+  }
 
   return (
     <li>
@@ -341,23 +341,22 @@ function FilaEquipo(props: {
         {equipo.roles.join(", ")}
       </p>
       <label>
-        Nombre <input value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        Nombre{" "}
+        <input
+          value={nombre}
+          aria-invalid={errorNombre ? true : undefined}
+          onChange={(e) => setNombre(e.target.value)}
+        />
       </label>{" "}
-      <label>
-        Integrantes <input value={integrantes} onChange={(e) => setIntegrantes(e.target.value)} />
-      </label>{" "}
+      <button type="button" disabled={ocupado} onClick={renombrar}>
+        Cambiar nombre
+      </button>{" "}
+      {errorNombre && <span role="alert">{errorNombre}</span>}{" "}
       <button type="button" onClick={props.alVer}>
         Ver
       </button>{" "}
-      <button type="button" disabled={ocupado} onClick={() => props.alRenombrar(nombre)}>
-        Cambiar nombre
-      </button>{" "}
-      <button
-        type="button"
-        disabled={ocupado}
-        onClick={() => props.alReemplazar(nombre, leerIds(integrantes))}
-      >
-        Reemplazar
+      <button type="button" onClick={() => setEditando((v) => !v)} aria-expanded={editando}>
+        {editando ? "Cancelar reemplazo" : "Reemplazar"}
       </button>{" "}
       <button type="button" disabled={ocupado} onClick={props.alEliminar}>
         Eliminar
@@ -366,6 +365,14 @@ function FilaEquipo(props: {
       <button type="button" disabled={ocupado} onClick={() => props.alAsignar(misionId)}>
         Asignar a misión
       </button>
+      {editando && (
+        <FormularioEquipo
+          heroes={props.heroes}
+          textoBoton="Reemplazar equipo (PUT)"
+          valoresIniciales={{ nombre: equipo.nombre, integrantes: equipo.integrantes }}
+          alEnviar={props.alReemplazar}
+        />
+      )}
     </li>
   );
 }
