@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
+import { z } from "zod";
 import { crearEquipo } from "../lib/equipos";
+import { equipoSchema } from "../lib/formulario";
 import type { Equipo } from "../lib/http";
 import { Pendiente } from "./Pendiente";
 
@@ -24,14 +26,24 @@ export function PanelEquipo({ misionId }: Props) {
   const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");
   const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "inicial" });
+  const [errores, setErrores] = useState<{ nombre?: string; integrantes?: string }>({});
 
   async function guardar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    // Mismo esquema que el formulario de equipo: solo se envía si success es true.
+    const resultado = equipoSchema.safeParse({ nombre, integrantes: ids });
+    if (!resultado.success) {
+      const { fieldErrors } = z.flattenError(resultado.error);
+      setErrores({ nombre: fieldErrors.nombre?.[0], integrantes: fieldErrors.integrantes?.[0] });
+      setGuardado({ estado: "inicial" });
+      return;
+    }
+    setErrores({});
     setGuardado({ estado: "guardando" });
     try {
       // Sin sesión se envía un token vacío: la API responde 401 y se muestra el error.
       // Tras guardar, la lista actualizada se consulta en /equipos.
-      const equipo = await crearEquipo(sesion?.token ?? "", { nombre, integrantes: ids });
+      const equipo = await crearEquipo(sesion?.token ?? "", resultado.data);
       setGuardado({ estado: "creado", equipo });
     } catch (error) {
       const status = (error as { status?: number }).status;
@@ -57,12 +69,18 @@ export function PanelEquipo({ misionId }: Props) {
           </li>
         ))}
       </ul>
+      {errores.integrantes && <p role="alert">{errores.integrantes}</p>}
 
-      <form onSubmit={guardar}>
+      <form onSubmit={guardar} noValidate>
         <label>
           Nombre del equipo{" "}
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+          <input
+            value={nombre}
+            aria-invalid={errores.nombre ? true : undefined}
+            onChange={(e) => setNombre(e.target.value)}
+          />
         </label>
+        {errores.nombre && <span role="alert"> {errores.nombre}</span>}
         <button type="submit" className="boton-primario" disabled={guardado.estado === "guardando"}>
           {guardado.estado === "guardando" ? "Guardando…" : "Guardar equipo"}
         </button>
@@ -84,9 +102,8 @@ export function PanelEquipo({ misionId }: Props) {
         </p>
       )}
 
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión. El
-        nombre del equipo y los integrantes se validan con el formulario del paso 20.
+      <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
+        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión.
       </Pendiente>
       <Pendiente pasos={[18, 21, 22]} titulo="Asignar">
         Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a la misión con
