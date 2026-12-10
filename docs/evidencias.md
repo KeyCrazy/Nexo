@@ -184,12 +184,31 @@ Commits `02ef2ce`, `dd446ad` y `f628807`.
 
 Commit `bf6cc11`.
 
+---
+
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** sacar la carga del catálogo de `App.tsx` a un hook propio que use `cargarJSON`, con estado de carga y un botón de reintento que vuelva a pedir los datos; comprobar que la petición se cancela al desmontar durante una carga lenta y conectar `equipoReducer` a `useReducer`.
+
+**Dónde:**
+- `labs/vite/src/useCatalogo.ts` → `useCatalogo(url)`: estado `EstadoCarga<Catalogo>`, `intento` para reintentar, `useEffect` con dependencias `[url, intento]` que llama a `cargarJSON<unknown>(url, controller.signal)`, valida con `esquemaCatalogo.safeParse` y devuelve `{ carga, recargar }`. La limpieza del efecto hace `controller.abort()`.
+- `packages/dominio/equipo.ts` → `equipoReducer(equipo, accion)` con las acciones `añadir` (reutiliza `reclutar`), `quitar` y `vaciar`, tipadas en `AccionEquipo`.
+- `labs/vite/src/App.tsx` → `Central` usa `useCatalogo(URL_CATALOGO)` y `useReducer(equipoReducer, [])`; `alReclutar` hace `dispatch({ tipo: "añadir", heroe })`; botón «Vaciar equipo». `App` monta o desmonta `Central` con un botón visible solo en desarrollo (`import.meta.env.DEV`).
+
+**Cómo se comprueba:**
+- `npm run typecheck` y `npm run build` sin errores.
+- Se muestra «Buscando héroes…» mientras carga; ante un error, «Reintentar» vuelve a pedir el catálogo sin recargar la página (captura `docs/capturas/paso9-cargaYReintentar.jpg`).
+- Con Network en «Slow 3G», al pulsar «Desmontar catálogo» mientras carga, la petición a `catalogo` aparece como cancelada (captura `docs/capturas/paso9-desmontarCatalogo.jpg`).
+- Reclutar sigue respetando duplicados y el límite de 4 a través del reducer (captura `docs/capturas/paso9-reclutarFunciona.jpg`).
+- «Vaciar equipo» deja el equipo en 0 y se desactiva cuando ya está vacío (captura `docs/capturas/paso9-vaciarEquipoFunciona.jpg`).
+
+**Decisión propia:**
+- El archivo de partida usaba estados separados, no validaba con Zod, solo cargaba `heroes` y no tenía reintento. Adapté el hook a lo que ya tenía (`EstadoCarga<Catalogo>`, validación y misiones) para no perder funcionalidad de los pasos 3, 7 y 8.
+- El hook no pinta nada: devuelve el estado y `recargar`, y el componente decide cómo mostrarlos. La URL se define una sola vez en `App.tsx` y el hook la recibe por parámetro; en mi primera versión el hook la volvía a escribir y la ignoraba, lo que hacía inútil la dependencia `[url]`.
+- Como `App` es la raíz y nunca se desmonta, separé el contenido en `Central` para poder desmontarlo. El botón es una herramienta de prueba, así que solo se muestra en desarrollo y no aparece en el build.
+- `equipoReducer` reutiliza `reclutar` del paso 6 en la acción `añadir`, así las reglas de no duplicar y máximo 4 siguen en un solo sitio.
+
+Commit `ddaffdf`.
 
 ## Módulo 5 · Gestión de estado global
 
