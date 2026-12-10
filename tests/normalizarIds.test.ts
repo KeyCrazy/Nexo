@@ -18,7 +18,7 @@ describe("normalizarIds", () => {
   });
 
   it("elimina duplicados conservando la primera aparición", () => {
-    expect(normalizarIds([7, 3, 7, 4])).toEqual([7, 3, 4, 99]);
+    expect(normalizarIds([7, 3, 7, 4])).toEqual([7, 3, 4]);
   });
 
   it("no convierte strings ni booleanos", () => {
