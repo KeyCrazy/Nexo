@@ -2,6 +2,44 @@
 
 Cada tema necesita implementación y prueba. Este archivo no es una calificación.
 
+## Índice de entrega
+
+Una fila por paso: archivo, símbolo y cómo se prueba. `npm run entrega` lo pasa por
+`revisarEntrega` y comprueba que cada ruta y cada archivo citado existan. Producción:
+https://nexo-ten-indol.vercel.app
+
+| Paso | Tema                          | Ruta                                  | Símbolo                                                 | Prueba                                                                                         |
+| ---- | ----------------------------- | ------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1    | Gestores de paquetes          | `docs/instalacion.md`                 | `npm ci` (instalación reproducible)                     | `npm ci` + `npm run dev`, captura `docs/capturas/paso1-catalogo.jpg`                           |
+| 2    | Primer proyecto React y Vite  | `labs/vite/src/TarjetaHeroe.tsx`      | `TarjetaHeroe`                                          | `npm run build`, captura `docs/capturas/paso2-seleccion.jpg`                                   |
+| 3    | TypeScript profundizado       | `packages/dominio/estado.ts`          | `EstadoCarga`, `esObjeto`                               | `npm run typecheck`, captura `docs/capturas/paso3-errorEstadoCarga.jpg`                        |
+| 4    | Funciones flecha y anónimas   | `packages/dominio/filtrar.ts`         | `filtrarHeroes`                                         | `tests/dominio.test.ts`                                                                        |
+| 5    | Recorrer arrays y objetos     | `packages/dominio/resumir.ts`         | `resumirEquipo`                                         | `tests/potencia.test.ts`                                                                       |
+| 6    | Spread y rest                 | `packages/dominio/reclutar.ts`        | `reclutar`, `sumarCreditos`                             | `tests/dominio.test.ts`                                                                        |
+| 7    | JavaScript moderno            | `packages/dominio/etiqueta.ts`        | `etiquetaMision`                                        | prueba de la guía, captura `docs/capturas/paso7-misionElegida.jpg`                             |
+| 8    | Funciones síncronas y async   | `packages/dominio/cargar.ts`          | `cargarJSON`                                            | prueba de la guía, captura `docs/capturas/paso8-errorCargar.jpg`                               |
+| 9    | Hooks desde cero              | `labs/vite/src/useCatalogo.ts`        | `useCatalogo`                                           | captura `docs/capturas/paso9-cargaYReintentar.jpg`                                             |
+| 10   | Gestión de estado global      | `packages/dominio/equipoReducer.ts`   | `equipoReducer`                                         | `tests/dominio.test.ts`, `tests/equipo.test.ts`                                                |
+| 11   | Formatos de intercambio       | `packages/dominio/filtros.ts`         | `serializarFiltros`                                     | `tests/dominio.test.ts`                                                                        |
+| 12   | Componentes UI modernos       | `labs/vite/src/EstadoCatalogo.tsx`    | `EstadoCatalogo`                                        | captura `docs/capturas/paso12-estadoError.jpg`                                                 |
+| 13   | Tooling y flujo de desarrollo | `package.json`                        | scripts `lint`, `format:check`, `typecheck`, `test`     | `npm run lint` + `npm run format:check`, captura `docs/capturas/paso13-resultadosComandos.jpg` |
+| 14   | Testing frontend              | `tests/equipo.contrato.ts`            | `probarReducer`                                         | `tests/equipo.test.ts`                                                                         |
+| 15   | Meta-frameworks               | `apps/web/components/EnlaceHeroe.tsx` | `rutaHeroe`, `EnlaceHeroe`                              | `npm run build` en `apps/web`, captura `docs/capturas/paso15-expediente.jpg`                   |
+| 16   | Arquitecturas de rendering    | `apps/web/lib/catalogoServidor.ts`    | `cargarCatalogoServidor`                                | `tests/catalogoServidor.test.ts`                                                               |
+| 17   | Servicios web                 | `apps/web/lib/servicios.ts`           | `obtenerHeroes`, `obtenerHeroe`, `crearEquipo`          | `tests/servicios.test.ts`                                                                      |
+| 18   | REST API                      | `apps/web/lib/operaciones.ts`         | CRUD de equipos y asignaciones (12 operaciones)         | `tests/operaciones.test.ts`                                                                    |
+| 19   | Autenticación y autorización  | `apps/web/lib/autenticacion.ts`       | `iniciarSesion`, `obtenerUsuarioActual`, `cerrarSesion` | `tests/autenticacion.test.ts`                                                                  |
+| 20   | Formularios complejos         | `apps/web/lib/formulario.ts`          | `equipoSchema`, `formularioEquipoSchema`                | `tests/formulario.test.ts`                                                                     |
+| 21   | APIs type-safe                | `apps/web/lib/respuestaEquipo.ts`     | `interpretarEquipo`, `esEquipo`                         | `tests/respuestaEquipo.test.ts`                                                                |
+| 22   | GraphQL                       | `apps/web/lib/consultas.ts`           | `consultarMision`, `asignarEquipo`                      | `tests/consultas.test.ts`                                                                      |
+| 23   | Reactividad y signals         | `labs/signals/src/presupuesto.ts`     | `crearPresupuesto`                                      | `tests/presupuesto.test.ts`                                                                    |
+| 24   | WebAssembly                   | `labs/vite/src/potenciaWasm.ts`       | `cargarMotorPotencia`, `mediaJs`                        | `tests/potencia.test.ts`                                                                       |
+| 25   | Performance web               | `apps/web/lib/cacheCatalogo.ts`       | `crearCacheCatalogo`                                    | `tests/cacheCatalogo.test.ts`                                                                  |
+| 26   | Desarrollo asistido por IA    | `packages/dominio/normalizarIds.ts`   | `normalizarIds`                                         | `tests/normalizarIds.test.ts`, registro en `docs/ia.md`                                        |
+| 27   | CI/CD y DevOps                | `.github/workflows/ci.yml`            | jobs `verificar`, `web`, `signals`                      | ejecución verde https://github.com/KeyCrazy/Nexo/actions/runs/48494821576                      |
+| 28   | Despliegue en producción      | `scripts/comprobarPublicacion.ts`     | `comprobarPublicacion`                                  | `tests/comprobarPublicacion.test.ts` + `npm run verificar`, registro en `docs/despliegue.md`   |
+| 29   | Profesionalización frontend   | `packages/dominio/revisarEntrega.ts`  | `revisarEntrega`                                        | `tests/revisarEntrega.test.ts` + `npm run entrega`                                             |
+
 ## Módulo 3 · Gestores de paquetes
 
 **Requisito:** instalar el proyecto con un solo gestor, conservar el lockfile, documentar la instalación reproducible y arrancar el laboratorio Vite.
@@ -853,7 +891,29 @@ Commits `89d1d44`, `addc55e` (segundo despliegue para el rollback) y los merges 
 
 ## Módulo 6 · Profesionalización frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar `revisarEntrega(evidencias)`, que verifica los pasos 1–29: cada uno está completo si tiene exactamente una evidencia con ruta, símbolo y prueba no vacíos al recortar espacios; devuelve los faltantes ordenados y `lista: true` solo si no falta ninguno, ignorando números fuera de 1–29 y marcando los duplicados como pendientes; crear el índice de las 29 evidencias reales, usar la función para detectar huecos, pedir que otra persona ejecute el README desde cero, registrar feedback y una mejora y ensayar una defensa de cinco minutos.
+
+**Dónde:**
+
+- `packages/dominio/revisarEntrega.ts` → `revisarEntrega`: agrupa por paso con un `Map`, recorre 1–29 y marca como faltante el paso que no tiene exactamente una fila o que tiene un campo vacío tras `trim()`.
+- `docs/evidencias.md` → «Índice de entrega»: tabla de los 29 pasos con ruta, símbolo y prueba reales.
+- `scripts/indiceEvidencias.ts` → `leerIndice` (lee la tabla) y `rutasCitadas` (archivos citados en la columna Prueba).
+- `scripts/entrega.ts` + `npm run entrega` → pasa el índice por `revisarEntrega` y además comprueba que existan las 29 rutas y los 31 archivos citados.
+- `tests/revisarEntrega.test.ts` → 11 pruebas, incluida una que revisa el índice real, así la CI falla si queda un hueco.
+- `README.md` → sección «Ejecutar todo desde cero»; `docs/profesionalizacion.md` → guion de la defensa y registro de la revisión externa.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (pasos ausentes y campos vacíos; duplicados y faltantes ordenados; 29 completas dan `lista: true`).
+- `npm run entrega` → «Evidencias leídas: 29 · Pasos 1–29 completos · Todas las rutas citadas existen · ✔ Índice de entrega correcto».
+- `npm test` → 152 de 152 en verde; `lint`, `format:check` y `typecheck` sin errores.
+
+**Decisión propia:**
+
+- Un paso duplicado queda pendiente en vez de elegir una fila: si hay dos, no se sabe cuál es la buena.
+- `revisarEntrega` solo revisa la estructura, como pide la guía; la existencia de los archivos se comprueba aparte en `scripts/entrega.ts`, para que la función siga siendo pura y se pueda pegar en el editor.
+- El índice vive dentro de `docs/evidencias.md` y lo revisa un test: así no se desincroniza del código sin que la CI lo note.
+
+**Pendiente:** no realicé la ejecución del README desde cero por otra persona, el feedback externo ni el ensayo cronometrado de la defensa, por falta de tiempo. El guion de la defensa está escrito en `docs/profesionalizacion.md`, y la mejora registrada sale de la CI (paso 27).
+
+Commit: el de este paso (`feat: revisarEntrega…`).

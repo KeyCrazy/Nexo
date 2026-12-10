@@ -38,6 +38,38 @@ nexo-taller/
 
 No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
 
+## Ejecutar todo desde cero
+
+Requisitos: Node 22.12 o superior (uso 24) y git. No hace falta backend propio ni ninguna clave:
+la API es la de la docente y la cuenta se crea desde la propia app.
+
+```sh
+git clone https://github.com/KeyCrazy/Nexo.git nexo-taller
+cd nexo-taller
+npm ci                              # raíz: dominio, labs/vite, tests
+npm ci --prefix apps/web            # frontend Next.js
+npm ci --prefix labs/signals        # laboratorio de signals
+```
+
+| Qué                           | Comando (desde la raíz)                                  | Resultado esperado                      |
+| ----------------------------- | -------------------------------------------------------- | --------------------------------------- |
+| Calidad de la raíz            | `npm run lint`, `npm run typecheck`                      | Sin errores                             |
+| Pruebas                       | `npm test`                                               | Todas en verde                          |
+| Laboratorio Vite              | `npm run dev`                                            | Catálogo de 18 héroes en el puerto 5173 |
+| Frontend Next.js (dev)        | `cd apps/web` y `npm run dev`                            | NEXO en http://localhost:3000           |
+| Frontend Next.js (producción) | `cd apps/web`, `npm run build` y `npm start`             | Igual, compilado                        |
+| Laboratorio de signals        | `cd labs/signals` y `npm run dev`                        | Presupuesto reactivo                    |
+| Prueba de humo publicada      | `npm run verificar -- https://nexo-ten-indol.vercel.app` | `lista: true`                           |
+| Índice de evidencias          | `npm run entrega`                                        | Pasos 1–29 completos                    |
+
+`apps/web` lee la URL de la API de `NEXT_PUBLIC_NEXO_API` (ver `apps/web/.env.example`); si no
+existe, usa la API v2 docente. Para iniciar sesión, crea una cuenta en `/ingresar` con un alias y
+una clave exclusivos para el ejercicio.
+
+Documentación: `docs/evidencias.md` (índice y evidencias por paso), `docs/despliegue.md`
+(publicación y rollback), `docs/ia.md` (uso de IA) y `docs/profesionalizacion.md` (revisión
+externa y defensa). Producción: https://nexo-ten-indol.vercel.app
+
 ## Recursos
 
 Catálogo y arte original: https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1/catalogo
