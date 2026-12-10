@@ -972,3 +972,30 @@ Commit `f79901a`.
 **Pendiente:** escalas (32), estilos base (33), contraste (34) y conectar los tokens a `apps/web` (35).
 
 Commit: el de este paso.
+
+---
+
+## Diseño · Escalas
+
+**Requisito:** completar `packages/estilos/escalas.css` con las escalas de texto, espacio, radios, sombras, ancho de página y movimiento de NEXO: texto y espacios en rem (px / 16), títulos fluidos con `clamp()`, radios en px y duraciones en ms.
+
+**Dónde:**
+
+- `packages/estilos/escalas.css` → `:root` con 31 variables agrupadas: `--texto-xs` a `--texto-display`, alturas de línea e interletra (en `em`), `--espacio-1` a `--espacio-9`, `--radio-*`, `--sombra-*`, `--ancho-maximo`, `--margen-pagina`, `--duracion-*` y `--curva-nexo`.
+- `tests/estilos.test.ts` → 4 pruebas nuevas: solo `:root` con 31 variables; texto y espacios sin `px` y con la conversión correcta (`--espacio-1…9` = 4, 8, 12, 16, 24, 32, 48, 64 y 80 px); títulos con `clamp()`; radios, sombras, ancho y movimiento.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía en verde (texto y espacios en rem; títulos con `clamp()`; radios, sombras, ancho y movimiento).
+- `npx vitest run tests/estilos.test.ts` → 10 de 10; los 31 valores comparados también con la tabla de la guía. Sin capturas en este paso.
+- La prueba de subir el tamaño de letra del navegador a 20px se hace en el paso 33, cuando los estilos base usen estas variables.
+
+**Decisión propia:**
+
+- rem para texto y espacios: si la persona sube el tamaño de letra del navegador, el texto y los márgenes crecen juntos y la proporción se mantiene. Los radios y las sombras van en px porque no deben crecer con el texto.
+- `clamp(mínimo, preferido, máximo)` en los títulos: crecen con el ancho de la ventana (`vw`) sin bajar de un mínimo legible ni pasar de un máximo; el mínimo y el máximo en rem siguen respetando el tamaño de letra.
+- La interletra va en `em` para que sea proporcional al tamaño de cada texto.
+
+**Pendiente:** estilos base (33), contraste (34) y conectar los tokens a `apps/web` (35).
+
+Commit: el de este paso.
