@@ -478,10 +478,42 @@ Commit `fae1c3c`.
 
 ## Módulo 5 · REST API
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+**Requisito:** implementar los doce métodos REST de equipos y asignaciones (listar → GET colección, obtener → GET `/{id}`, crear → POST, reemplazar → PUT, actualizar → PATCH, eliminar → DELETE con 204), con Authorization en todas las rutas privadas y JSON con Content-Type en POST, PUT y PATCH; conectarlos a listas, formularios y botones y volver a consultar después de cada escritura.
+
+**Dónde:**
+
+- `apps/web/lib/equipos.ts` → conserva `crearEquipo` y añade `listarEquipos`, `obtenerEquipo`, `reemplazarEquipo`, `actualizarEquipo` y `eliminarEquipo`.
+- `apps/web/lib/asignaciones.ts` → `listarAsignaciones`, `obtenerAsignacion`, `crearAsignacion`, `reemplazarAsignacion`, `actualizarAsignacion` y `eliminarAsignacion`.
+- `apps/web/lib/operaciones.ts` → reexporta los doce métodos juntos, como los comprueba el taller.
+- `apps/web/lib/http.ts` → tipos `EntradaAsignacion` y `Asignacion`, `esAsignacion`, `listaDe` (las listas privadas son arrays), `esVacio`, `conToken(token, metodo, cuerpo)` y, en `pedir`, el 204 devuelve `undefined` sin llamar a `response.json()`.
+- `apps/web/components/GestionEquipos.tsx` → componente cliente de `/equipos`: formulario «Crear equipo»; por equipo, «Ver», «Cambiar nombre» (PATCH), «Reemplazar» (PUT), «Eliminar» y «Asignar a misión»; por asignación, «Ver», «Cambiar misión» (PATCH), «Reemplazar» (PUT) y «Eliminar». Tras cada escritura vuelve a consultar las dos listas; muestra los errores con su status y «Reintentar» si falla la carga.
+- `apps/web/app/equipos/page.tsx` → componente de servidor que carga las misiones del catálogo y renderiza `GestionEquipos`.
+- `tests/operaciones.test.ts` → 20 pruebas: URL, verbo, token y cuerpo de los doce métodos; errores 400, 401, 403, 404 y 409 con status; fallo de red; lista que no es array; y 204 sin leer JSON.
+
+**Cómo se comprueba:**
+
+- Prueba de la guía: los 3 casos en verde (doce métodos con URL, verbo, token y cuerpo; datos devueltos sin constantes; 204 sin leer JSON y errores 400, 401, 403, 404, 409 y red).
+- `npm test` → 45 de 45 en verde (captura `docs/capturas/paso18-45test.jpg`); `lint`, `format:check` y `typecheck` en la raíz, y `lint` y `build` en `apps/web`, sin errores.
+- Recorrido en `/equipos` con un token de prueba obtenido en Postman:
+  - crear un equipo (captura `docs/capturas/paso18-crearEquipo.jpg`) y recuperarlo por su ID (captura `docs/capturas/paso18-verEquipo.jpg`);
+  - cambiar su nombre con PATCH conservando los integrantes (captura `docs/capturas/paso18-cambiarNombre.jpg`);
+  - asignarlo a una misión (captura `docs/capturas/paso18-asigancion.jpg`);
+  - intentar eliminar el equipo con la asignación activa → 409 (captura `docs/capturas/paso18-error409.jpg`);
+  - eliminar la asignación y después el equipo: las listas vuelven a quedar vacías (captura `docs/capturas/paso18-eliminar.jpg`).
+- Sin token, `GET /equipos` y `GET /asignaciones` responden 401 «Inicia sesión».
+
+**Decisión propia:**
+
+- Reutilizo la petición común del paso 17 y añado `conToken` para no repetir cabeceras en doce métodos: un olvido de Authorization o de Content-Type solo podría estar en un sitio.
+- El 204 se trata antes de leer el cuerpo: así `eliminarEquipo` y `eliminarAsignacion` terminan con `undefined` en vez de fallar al parsear una respuesta vacía.
+- Tras cada escritura vuelvo a consultar la API en lugar de modificar la lista en memoria: lo que se muestra es siempre lo que la API confirmó (por ejemplo, el coste y la potencia recalculados tras un PUT).
+- Hasta el paso 19 no hay inicio de sesión, así que `/equipos` acepta un token de Postman que vive solo en el estado del componente; nunca se guarda en el repositorio, ni en localStorage ni en cookies. Cuando exista la sesión se usa `sesion.token`.
+
+**Pendiente:** sustituir el campo de token de prueba por el inicio de sesión (paso 19) y validar cada equipo con `interpretarEquipo` (paso 21).
+
+Commit `ff01cbe`.
+
+---
 
 ## Módulo 5 · Autenticación y autorización
 
